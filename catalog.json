@@ -1,0 +1,317 @@
+{
+  "koi": {
+    "file": "01-Koi",
+    "props": [
+      "X-ray koi",
+      "05",
+      "23.75",
+      "25.50",
+      "Mid-scan",
+      "Skeleton",
+      "Explorers"
+    ],
+    "note": "Drag the scan through the koi. The skeletal structure is illustrative.",
+    "loop": true,
+    "summary": "Slide the scanner from skin to skeleton."
+  },
+  "venice": {
+    "file": "02-Venice",
+    "props": [
+      "Venice speedboat",
+      "03",
+      "13.50",
+      "15.25",
+      "Approach",
+      "Gate cleared",
+      "Games"
+    ],
+    "note": "Steer with ← →, accelerate with ↑ and brake with ↓. Cross the gold rings in order.",
+    "loop": true,
+    "summary": "Race the clock through twelve canal gates."
+  },
+  "thread": {
+    "file": "03-Thread",
+    "props": [
+      "One loose thread",
+      "09",
+      "43.00",
+      "47.25",
+      "Knitted village",
+      "Unraveling",
+      "Explorers"
+    ],
+    "note": "Drag left across the village to unravel the fence and cottage. Drag right to knit them back together.",
+    "loop": false,
+    "summary": "Pull the yarn to unravel a tiny village."
+  },
+  "savanna": {
+    "file": "04-Savanna",
+    "props": [
+      "Savanna",
+      "01",
+      "4.75",
+      "7.50",
+      "Takeoff",
+      "Waterhole",
+      "Worlds"
+    ],
+    "note": "Replay the flock’s takeoff or scrub through the scene. Pause to hold a moment while changing sun and wind.",
+    "loop": true,
+    "summary": "Replay a flock’s takeoff at a waterhole."
+  },
+  "portrait": {
+    "file": "05-Portrait",
+    "props": [
+      "Portrait lighting",
+      "08",
+      "37.00",
+      "39.50",
+      "Catchlight",
+      "Studio rig",
+      "Tools"
+    ],
+    "note": "Drag across the portrait to move the lamp. The readings are illustrative. Save portrait exports a PNG.",
+    "loop": false,
+    "summary": "Position a softbox and export the portrait."
+  },
+  "istanbul": {
+    "file": "06-Istanbul",
+    "props": [
+      "Istanbul’s Golden Horn",
+      "02",
+      "10.00",
+      "12.00",
+      "Harbor traffic",
+      "Ferry wakes",
+      "Worlds"
+    ],
+    "note": "Drag to pan. Switch between the harbor, bridge and old city. Sound the ferry horn with audio enabled.",
+    "loop": true,
+    "summary": "Follow ferries beneath the skyline."
+  },
+  "reef": {
+    "file": "07-Reef",
+    "props": [
+      "Coral reef",
+      "04",
+      "18.00",
+      "20.75",
+      "Two models",
+      "Shoals disperse",
+      "Worlds"
+    ],
+    "note": "Tap to attract the fish. Try a deeper dive and change the current.",
+    "loop": true,
+    "summary": "Draw a shoal into the light and dive deeper."
+  },
+  "phone": {
+    "file": "08-Phone",
+    "props": [
+      "Inside a smartphone",
+      "06",
+      "28.00",
+      "26.25",
+      "Cutaway",
+      "Intact phone",
+      "Explorers"
+    ],
+    "note": "Move the cut to separate the phone into its materials. Composition is illustrative.",
+    "loop": false,
+    "summary": "Scrub between a device and its materials."
+  },
+  "keyboard": {
+    "file": "09-Keyboard",
+    "props": [
+      "Mechanical keyboard",
+      "07",
+      "31.50",
+      "34.75",
+      "Exploded view",
+      "Assembled",
+      "Tools"
+    ],
+    "note": "Drag to orbit. Switch layouts, inspect the exploded layers and try typing. Prices are illustrative.",
+    "loop": false,
+    "summary": "Choose a layout and lift the layers apart."
+  },
+  "rooftop": {
+    "file": "10-Rooftop",
+    "props": [
+      "Rooftop run",
+      "10",
+      "49.25",
+      "52.25",
+      "First jump",
+      "Checkpoint",
+      "Games"
+    ],
+    "note": "Space to run and jump. Use ← → to steer, ↑ to push, ↓ to brake and R to restart.",
+    "loop": true,
+    "summary": "Clear eight rooftop jumps above the city."
+  },
+  "seating": {
+    "file": "11-Seating",
+    "props": [
+      "Wedding seating",
+      "11",
+      "53.25",
+      "57.25",
+      "First draft",
+      "Comparison",
+      "Tools"
+    ],
+    "note": "Select two guests to swap seats. Lock guests to preserve them while planning.",
+    "loop": false,
+    "summary": "Seat 45 guests and weigh competing wishes."
+  },
+  "waltz": {
+    "file": "12-Waltz",
+    "props": [
+      "A waltz in Vienna",
+      "12",
+      "59.00",
+      "61.25",
+      "Ballroom",
+      "Turning pairs",
+      "Worlds"
+    ],
+    "note": "Choose Film, Fly or Orbit. Drag to look around. Sound plays fabric and footsteps.",
+    "loop": true,
+    "summary": "Move through a ballroom of turning couples."
+  },
+  "kyoto": {
+    "file": "13-Kyoto",
+    "props": [
+      "Kyoto in bloom",
+      "13",
+      "68.75",
+      "64.00",
+      "Final calendar",
+      "In progress",
+      "Data"
+    ],
+    "note": "Select a bloom to locate the same spring in the plot.",
+    "loop": false,
+    "summary": "Trace 81 springs on a flowering calendar."
+  },
+  "offsite": {
+    "file": "14-Offsite",
+    "props": [
+      "Global offsite",
+      "14",
+      "71.00",
+      "74.75",
+      "Route globe",
+      "Athens itinerary",
+      "Tools"
+    ],
+    "note": "Compare six cities, edit the budget and follow the local agenda. Estimates are illustrative.",
+    "loop": false,
+    "summary": "Compare six cities for a team of 36."
+  },
+  "feathers": {
+    "file": "15-Feathers",
+    "props": [
+      "Feathers to flight",
+      "15",
+      "76.00",
+      "80.25",
+      "Anchiornis",
+      "Peregrine",
+      "Explorers"
+    ],
+    "note": "Scrub through the forms. They represent different branches of the family tree.",
+    "loop": true,
+    "summary": "Travel from a feathered dinosaur to a falcon."
+  },
+  "alpine": {
+    "file": "16-Alpine",
+    "props": [
+      "Alpine flight",
+      "16",
+      "83.00",
+      "87.25",
+      "Two cockpits",
+      "Full cockpit",
+      "Simulation"
+    ],
+    "note": "Arrows control pitch and bank. A/D yaw, W/S throttle, H controls and R resets. Visual simulation only.",
+    "loop": true,
+    "summary": "Bank into a valley above a glacial lake."
+  },
+  "glacier": {
+    "file": "17-Glacier",
+    "props": [
+      "Perito Moreno",
+      "17",
+      "92.50",
+      "90.50",
+      "Icefall",
+      "Before fracture",
+      "Simulation"
+    ],
+    "note": "Tap to release the slab. Scrub the sequence to follow the wave to the boat.",
+    "loop": true,
+    "summary": "Trigger an icefall and follow the wave."
+  },
+  "volcano": {
+    "file": "18-Volcano",
+    "props": [
+      "Volcanic island",
+      "18",
+      "99.25",
+      "96.00",
+      "Lightning",
+      "Eruption",
+      "Simulation"
+    ],
+    "note": "Tap for lightning. Trigger an eruption, then vary wind and heat.",
+    "loop": true,
+    "summary": "Direct lightning through a plume of ash."
+  },
+  "starry": {
+    "file": "19-Starry",
+    "props": [
+      "Inside The Starry Night",
+      "19",
+      "101.50",
+      "104.50",
+      "Painting",
+      "Inside the vortex",
+      "Explorers"
+    ],
+    "note": "Fly through the brushstrokes and drag to look around. Return to canvas to see the whole composition.",
+    "loop": true,
+    "summary": "Fly through Van Gogh’s painted sky."
+  },
+  "asteroids": {
+    "file": "20-Asteroids",
+    "props": [
+      "Near-Earth asteroids",
+      "20",
+      "108.25",
+      "111.00",
+      "Two charts",
+      "Later sweep",
+      "Data"
+    ],
+    "note": "The angle represents calendar time. The radius represents the distance of closest approach.",
+    "loop": false,
+    "summary": "Explore 72 close approaches to Earth."
+  },
+  "saturn": {
+    "file": "21-Saturn",
+    "props": [
+      "Rearguard at Saturn",
+      "21",
+      "112.50",
+      "117.00",
+      "Incoming threats",
+      "Engine hit",
+      "Games"
+    ],
+    "note": "T tracks a torpedo, Space fires. Steer with mouse or arrows, W/S throttle, A/D roll, Shift boost, C drift, R reset.",
+    "loop": true,
+    "summary": "Intercept torpedoes during an evacuation."
+  }
+}

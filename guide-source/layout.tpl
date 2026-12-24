@@ -42,7 +42,7 @@ dialog::backdrop{background:#000e}dialog .line{padding:10px 16px}#canvas{overflo
 </head>
 <body id="top"><div class="page">
 <header>
-<div class="mast"><a class="word" href="index.html">← Five Studies</a><span>Video field guide</span><a href="https://www.youtube.com/watch?v=9dtmORfyRyg" target="_blank" rel="noopener">Watch the original · 02:02 ↗</a></div>
+<div class="mast"><a class="word" href="index.html">← Astra Studies</a><span>Video field guide</span><a href="https://www.youtube.com/watch?v=9dtmORfyRyg" target="_blank" rel="noopener">Watch the original · 02:02 ↗</a></div>
 <h1>Claude Opus 5.6 <em>in the Arena</em></h1>
 <div class="intro"><p>21 showcases, each with two video frames and two reconstructed prompts. Start with the opening prompt, then use the follow-up to refine the result.</p><button id="export">Save all prompts (.txt)</button></div>
 <details><summary>How the prompts were inferred</summary>

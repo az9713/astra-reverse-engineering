@@ -1,5 +1,6 @@
 from pathlib import Path
-import base64, html
+import base64, html, json
+studies={int(v['props'][1]):v['file'] for v in json.loads(Path('../catalog.json').read_text(encoding='utf8')).values()}
 from timing import pairs, cuts
 source='https://www.youtube.com/watch?v=9dtmORfyRyg'
 def clock(n):
@@ -19,7 +20,7 @@ for i,entry in enumerate(entries,1):
     compare=i in [4,16,20]
     tag='<span class="compare">Opus left · Sonnet right</span>' if compare else ''
     links.append(f'<a href="#s{num}"><span>{num}</span>{title}</a>')
-    study={1:"04-Savanna",3:"02-Venice",5:"01-Koi",8:"05-Portrait",9:"03-Thread"}.get(i)
+    study=studies.get(i)
     if study:
         tag+=f' &nbsp; <a href="Studies/{study}.html">Open Astra study ↗</a>'
     times=pairs[i-1]

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Five Studies · GPT-6.3 Astra</title>
-<meta name="description" content="Scan a koi, race in Venice, unravel a village, visit a waterhole and direct a portrait. Explore five interactive studies inspired by Arena’s Claude Opus 5.6 film.">
+<title>Astra Studies · 21 interactive experiments</title>
+<meta name="description" content="Scan a koi, race in Venice, unravel a village, visit a waterhole and direct a portrait. Explore 21 interactive studies inspired by Arena’s Claude Opus 5.6 film.">
 <meta name="theme-color" content="#0d1011">
 <style>
 :root{color-scheme:dark;--ice:#a6f3dd;--muted:#b7c0c0;--line:#333a3c}
@@ -15,7 +15,7 @@ header,nav,footer,.actions,.byline{display:flex;align-items:center;justify-conte
 header{padding:21px 0;border-bottom:1px solid var(--line)}nav{font-size:14px;gap:26px}.byline,small,footer{font:13px/1.5 Consolas,monospace;color:var(--muted)}
 .byline{color:var(--ice);letter-spacing:.08em;font-weight:600}.byline:before{content:"";width:22px;height:22px;border-radius:50%;background:repeating-linear-gradient(110deg,var(--ice) 0 2px,transparent 2px 4px)}
 .hero{display:grid;grid-template-columns: .88fr 1.12fr;align-items:center;gap:4.5%;padding:4% 0}
-h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.02;margin:0;letter-spacing:-.045em}h1{font-size:clamp(48px,6.8vw,103px)}i{color:var(--ice)}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.02;margin:0;letter-spacing:-.045em}h1{font-size:clamp(46px,6.1vw,102px)}i{color:var(--ice)}
 p{margin:20px 0;color:var(--muted);max-width:45ch}p a,footer a{text-decoration:underline;text-underline-offset:4px}
 .actions{justify-content:flex-start;gap:12px 22px;margin-top:28px;font-size:15px}.actions a:first-child{border-radius:6px;padding:12px 18px;background:var(--ice);color:#102420;font-weight:600}.actions a:first-child:hover{background:white}
 img{width:100%;display:block;aspect-ratio:16/9;object-fit:cover;border-radius:7px;transition:filter .25s}
@@ -27,23 +27,159 @@ footer{border-top:1px solid var(--line);padding:18px 0 32px}
 @media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.actions{margin:16px 0}.hero{grid-template-columns:1fr 1fr;gap:22px}.hero p{font-size:15px}}
 @media(max-width:720px){header{gap:12px;padding:15px 0}nav{gap:15px;font-size:13px}.hero{grid-template-columns:1fr;padding:30px 0 22px;gap:8px}.hero h1{font-size:clamp(48px,13vw,72px)}.grid{gap:26px 14px;padding-top:20px}.grid p{font-size:13px}.grid small{font-size:10px;letter-spacing:0}.feature span{font-size:12px}footer{font-size:12px}}
 @media(max-width:400px){.grid{grid-template-columns:1fr}}
+
+.filters{display:flex;align-items:center;flex-wrap:wrap;gap:6px 16px;padding:14px 0;border-top:1px solid var(--line);font-size:14px}.filters button{appearance:none;font:inherit;color:var(--muted);border:0;background:none;cursor:pointer;padding:6px 0}.filters button[aria-pressed="true"]{color:var(--ice);box-shadow:inset 0 -1px var(--ice)}.filters output{margin-left:auto;color:var(--muted);font:13px Consolas,monospace}
+.grid{row-gap:38px}.grid article{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.grid article>a{width:100%}.grid article p{margin-bottom:14px}.grid article div{margin-top:auto;display:flex;gap:18px;align-items:center;font:13px Consolas,monospace;color:var(--ice)}article[hidden]{display:none}.grid img{background:#182123}h1{white-space:nowrap}.feature span{background:#061213c9;padding:6px 11px;border-radius:5px}.actions{margin-top:18px}
+@media(max-width:720px){.hero h1{font-size:clamp(38px,11vw,72px)}.filters{gap:5px 13px}.grid article div{gap:10px;font-size:12px}}
 </style>
 </head>
 <body>
 <header><span class="byline">GPT-6.3 ASTRA</span><nav aria-label="Resources"><a href="Studies/Compare.html">Compare</a><a href="opus-5-6-showcases.html">Prompt guide</a><a href="https://github.com/az9713/astra-five-studies">GitHub ↗</a></nav></header>
 <main>
 <section class="hero">
-<div><h1>Five <i>Studies</i></h1>
-<p>What can you reconstruct from a few seconds of film? Explore five interactive scenes inspired by <a href="https://www.youtube.com/watch?v=9dtmORfyRyg">Arena’s Claude Opus 5.6 showcase</a>.</p>
+<div><h1>Astra <i>Studies</i></h1>
+<p>What can you reconstruct from a few seconds of film? Explore all 21 scenes inspired by <a href="https://www.youtube.com/watch?v=9dtmORfyRyg">Arena’s Claude Opus 5.6 showcase</a>. Play each study or compare it with two moments from the original.</p>
 <div class="actions"><a href="Studies/01-Koi.html">Scan the koi →</a><a href="Studies/Compare.html">Compare side by side ↗</a></div></div>
 <a class="feature" href="Studies/01-Koi.html"><img src="previews/koi.jpg" alt="A moving scanner reveals the ribs of an orange and white koi"><span>01 &nbsp; X-ray koi ↗</span></a>
 </section>
-<section class="grid" aria-label="More studies">
-<a href="Studies/02-Venice.html"><img src="previews/venice.jpg" alt="A wooden launch on a Venetian canal"><small>02 / Time trial</small><h2>Venice speedboat</h2><p>Steer through twelve gates before time runs out.</p></a>
-<a href="Studies/03-Thread.html"><img src="previews/thread.jpg" alt="A village knitted from colored yarn"><small>03 / Miniature</small><h2>One loose thread</h2><p>Pull a strand to unravel the village. Reverse the drag to knit it back.</p></a>
-<a href="Studies/04-Savanna.html"><img src="previews/savanna.jpg" alt="Elephants and giraffes beside a waterhole"><small>04 / Landscape</small><h2>Savanna</h2><p>Replay the flock’s takeoff and change the light over the waterhole.</p></a>
-<a href="Studies/05-Portrait.html"><img src="previews/portrait.jpg" alt="A virtual portrait lit by a softbox"><small>05 / Studio</small><h2>Portrait lighting</h2><p>Move the softbox and watch the reflections in the eyes.</p></a>
-</section>
+<section aria-label="Interactive gallery">
+<div class="filters" aria-label="Filter by category"><button aria-pressed="true">All</button><button aria-pressed="false">Explorers</button><button aria-pressed="false">Games</button><button aria-pressed="false">Worlds</button><button aria-pressed="false">Tools</button><button aria-pressed="false">Data</button><button aria-pressed="false">Simulation</button><output aria-live="polite">21 studies</output></div>
+<div class="grid"><article data-category="Explorers">
+<a href="Studies/01-Koi.html"><img src="previews/koi.jpg" alt="" loading="lazy"><small>01 / Explorers</small>
+<h2>X-ray koi</h2><p>Slide the scanner from skin to skeleton.</p></a>
+<div><a href="Studies/01-Koi.html?compare=1" aria-label="Compare X-ray koi">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s05" aria-label="Prompt for X-ray koi">Prompt ↗</a></div>
+</article>
+<article data-category="Games">
+<a href="Studies/02-Venice.html"><img src="previews/venice.jpg" alt="" loading="lazy"><small>02 / Games</small>
+<h2>Venice speedboat</h2><p>Race the clock through twelve canal gates.</p></a>
+<div><a href="Studies/02-Venice.html?compare=1" aria-label="Compare Venice speedboat">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s03" aria-label="Prompt for Venice speedboat">Prompt ↗</a></div>
+</article>
+<article data-category="Explorers">
+<a href="Studies/03-Thread.html"><img src="previews/thread.jpg" alt="" loading="lazy"><small>03 / Explorers</small>
+<h2>One loose thread</h2><p>Pull the yarn to unravel a tiny village.</p></a>
+<div><a href="Studies/03-Thread.html?compare=1" aria-label="Compare One loose thread">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s09" aria-label="Prompt for One loose thread">Prompt ↗</a></div>
+</article>
+<article data-category="Worlds">
+<a href="Studies/04-Savanna.html"><img src="previews/savanna.jpg" alt="" loading="lazy"><small>04 / Worlds</small>
+<h2>Savanna</h2><p>Replay a flock’s takeoff at a waterhole.</p></a>
+<div><a href="Studies/04-Savanna.html?compare=1" aria-label="Compare Savanna">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s01" aria-label="Prompt for Savanna">Prompt ↗</a></div>
+</article>
+<article data-category="Tools">
+<a href="Studies/05-Portrait.html"><img src="previews/portrait.jpg" alt="" loading="lazy"><small>05 / Tools</small>
+<h2>Portrait lighting</h2><p>Position a softbox and export the portrait.</p></a>
+<div><a href="Studies/05-Portrait.html?compare=1" aria-label="Compare Portrait lighting">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s08" aria-label="Prompt for Portrait lighting">Prompt ↗</a></div>
+</article>
+<article data-category="Worlds">
+<a href="Studies/06-Istanbul.html"><img src="previews/istanbul.jpg" alt="" loading="lazy"><small>06 / Worlds</small>
+<h2>Istanbul’s Golden Horn</h2><p>Follow ferries beneath the skyline.</p></a>
+<div><a href="Studies/06-Istanbul.html?compare=1" aria-label="Compare Istanbul’s Golden Horn">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s02" aria-label="Prompt for Istanbul’s Golden Horn">Prompt ↗</a></div>
+</article>
+<article data-category="Worlds">
+<a href="Studies/07-Reef.html"><img src="previews/reef.jpg" alt="" loading="lazy"><small>07 / Worlds</small>
+<h2>Coral reef</h2><p>Draw a shoal into the light and dive deeper.</p></a>
+<div><a href="Studies/07-Reef.html?compare=1" aria-label="Compare Coral reef">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s04" aria-label="Prompt for Coral reef">Prompt ↗</a></div>
+</article>
+<article data-category="Explorers">
+<a href="Studies/08-Phone.html"><img src="previews/phone.jpg" alt="" loading="lazy"><small>08 / Explorers</small>
+<h2>Inside a smartphone</h2><p>Scrub between a device and its materials.</p></a>
+<div><a href="Studies/08-Phone.html?compare=1" aria-label="Compare Inside a smartphone">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s06" aria-label="Prompt for Inside a smartphone">Prompt ↗</a></div>
+</article>
+<article data-category="Tools">
+<a href="Studies/09-Keyboard.html"><img src="previews/keyboard.jpg" alt="" loading="lazy"><small>09 / Tools</small>
+<h2>Mechanical keyboard</h2><p>Choose a layout and lift the layers apart.</p></a>
+<div><a href="Studies/09-Keyboard.html?compare=1" aria-label="Compare Mechanical keyboard">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s07" aria-label="Prompt for Mechanical keyboard">Prompt ↗</a></div>
+</article>
+<article data-category="Games">
+<a href="Studies/10-Rooftop.html"><img src="previews/rooftop.jpg" alt="" loading="lazy"><small>10 / Games</small>
+<h2>Rooftop run</h2><p>Clear eight rooftop jumps above the city.</p></a>
+<div><a href="Studies/10-Rooftop.html?compare=1" aria-label="Compare Rooftop run">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s10" aria-label="Prompt for Rooftop run">Prompt ↗</a></div>
+</article>
+<article data-category="Tools">
+<a href="Studies/11-Seating.html"><img src="previews/seating.jpg" alt="" loading="lazy"><small>11 / Tools</small>
+<h2>Wedding seating</h2><p>Seat 45 guests and weigh competing wishes.</p></a>
+<div><a href="Studies/11-Seating.html?compare=1" aria-label="Compare Wedding seating">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s11" aria-label="Prompt for Wedding seating">Prompt ↗</a></div>
+</article>
+<article data-category="Worlds">
+<a href="Studies/12-Waltz.html"><img src="previews/waltz.jpg" alt="" loading="lazy"><small>12 / Worlds</small>
+<h2>A waltz in Vienna</h2><p>Move through a ballroom of turning couples.</p></a>
+<div><a href="Studies/12-Waltz.html?compare=1" aria-label="Compare A waltz in Vienna">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s12" aria-label="Prompt for A waltz in Vienna">Prompt ↗</a></div>
+</article>
+<article data-category="Data">
+<a href="Studies/13-Kyoto.html"><img src="previews/kyoto.jpg" alt="" loading="lazy"><small>13 / Data</small>
+<h2>Kyoto in bloom</h2><p>Trace 81 springs on a flowering calendar.</p></a>
+<div><a href="Studies/13-Kyoto.html?compare=1" aria-label="Compare Kyoto in bloom">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s13" aria-label="Prompt for Kyoto in bloom">Prompt ↗</a></div>
+</article>
+<article data-category="Tools">
+<a href="Studies/14-Offsite.html"><img src="previews/offsite.jpg" alt="" loading="lazy"><small>14 / Tools</small>
+<h2>Global offsite</h2><p>Compare six cities for a team of 36.</p></a>
+<div><a href="Studies/14-Offsite.html?compare=1" aria-label="Compare Global offsite">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s14" aria-label="Prompt for Global offsite">Prompt ↗</a></div>
+</article>
+<article data-category="Explorers">
+<a href="Studies/15-Feathers.html"><img src="previews/feathers.jpg" alt="" loading="lazy"><small>15 / Explorers</small>
+<h2>Feathers to flight</h2><p>Travel from a feathered dinosaur to a falcon.</p></a>
+<div><a href="Studies/15-Feathers.html?compare=1" aria-label="Compare Feathers to flight">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s15" aria-label="Prompt for Feathers to flight">Prompt ↗</a></div>
+</article>
+<article data-category="Simulation">
+<a href="Studies/16-Alpine.html"><img src="previews/alpine.jpg" alt="" loading="lazy"><small>16 / Simulation</small>
+<h2>Alpine flight</h2><p>Bank into a valley above a glacial lake.</p></a>
+<div><a href="Studies/16-Alpine.html?compare=1" aria-label="Compare Alpine flight">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s16" aria-label="Prompt for Alpine flight">Prompt ↗</a></div>
+</article>
+<article data-category="Simulation">
+<a href="Studies/17-Glacier.html"><img src="previews/glacier.jpg" alt="" loading="lazy"><small>17 / Simulation</small>
+<h2>Perito Moreno</h2><p>Trigger an icefall and follow the wave.</p></a>
+<div><a href="Studies/17-Glacier.html?compare=1" aria-label="Compare Perito Moreno">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s17" aria-label="Prompt for Perito Moreno">Prompt ↗</a></div>
+</article>
+<article data-category="Simulation">
+<a href="Studies/18-Volcano.html"><img src="previews/volcano.jpg" alt="" loading="lazy"><small>18 / Simulation</small>
+<h2>Volcanic island</h2><p>Direct lightning through a plume of ash.</p></a>
+<div><a href="Studies/18-Volcano.html?compare=1" aria-label="Compare Volcanic island">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s18" aria-label="Prompt for Volcanic island">Prompt ↗</a></div>
+</article>
+<article data-category="Explorers">
+<a href="Studies/19-Starry.html"><img src="previews/starry.jpg" alt="" loading="lazy"><small>19 / Explorers</small>
+<h2>Inside The Starry Night</h2><p>Fly through Van Gogh’s painted sky.</p></a>
+<div><a href="Studies/19-Starry.html?compare=1" aria-label="Compare Inside The Starry Night">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s19" aria-label="Prompt for Inside The Starry Night">Prompt ↗</a></div>
+</article>
+<article data-category="Data">
+<a href="Studies/20-Asteroids.html"><img src="previews/asteroids.jpg" alt="" loading="lazy"><small>20 / Data</small>
+<h2>Near-Earth asteroids</h2><p>Explore 72 close approaches to Earth.</p></a>
+<div><a href="Studies/20-Asteroids.html?compare=1" aria-label="Compare Near-Earth asteroids">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s20" aria-label="Prompt for Near-Earth asteroids">Prompt ↗</a></div>
+</article>
+<article data-category="Games">
+<a href="Studies/21-Saturn.html"><img src="previews/saturn.jpg" alt="" loading="lazy"><small>21 / Games</small>
+<h2>Rearguard at Saturn</h2><p>Intercept torpedoes during an evacuation.</p></a>
+<div><a href="Studies/21-Saturn.html?compare=1" aria-label="Compare Rearguard at Saturn">Compare ↗</a>
+<a href="opus-5-6-showcases.html#s21" aria-label="Prompt for Rearguard at Saturn">Prompt ↗</a></div>
+</article></div></section>
 </main>
-<footer><span>WebGL 2 · Turn on sound in each study</span><a href="opus-5-6-showcases.html">Explore all 21 showcases and reconstructed prompts →</a></footer>
+<footer><span>WebGL 2 · Turn on sound in each study</span><a href="opus-5-6-showcases.html">Browse the 21 prompt reconstructions →</a></footer>
+<script>
+const buttons=document.querySelectorAll('.filters button'),studies=document.querySelectorAll('article')
+function show(filter){
+ let total=0
+ for(let item of studies){item.hidden=filter!=='All'&&item.dataset.category!==filter;if(!item.hidden)total++}
+ for(let btn of buttons)btn.setAttribute('aria-pressed',btn.textContent===filter)
+ document.querySelector('output').value=total+' studies'
+}
+for(let btn of buttons)btn.onclick=()=>show(btn.textContent)
+</script>
 </body></html>

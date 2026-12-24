@@ -1,73 +1,85 @@
+"""Exercise the built HTML in Chromium, including the actual audio and comparison UI."""
 from playwright.sync_api import sync_playwright
 from pathlib import Path
-import sys,json,time
+import sys,json
+catalog=json.loads(Path('catalog.json').read_text(encoding='utf8'))
 Path('qa').mkdir(exist_ok=True)
-files=sorted(Path('docs/Studies').glob('*.html'))
+def site(path):
+ return (Path("docs")/path).resolve().as_uri()
+def test(page,key):
+ item=catalog[key]
+ errors=[]
+ page.on('pageerror',lambda e:errors.append(str(e)[:240]))
+ page.on('console',lambda m:errors.append(m.text[:240]) if m.type=='error' else None)
+ page.set_default_timeout(60000)
+ page.add_init_script("""window.plays=[];window.resets=0;
+ document.addEventListener("webglcontextlost",()=>window.resets++,true)
+ const orig=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){this.addEventListener('playing',()=>plays.push(this),{once:true});return orig.apply(this,arguments)}""")
+ page.goto(site('Studies/'+item['file']+'.html'))
+ page.wait_for_function('window.study!==undefined')
+ page.evaluate('async()=>await study.ready')
+ page.wait_for_timeout(500)
+ page.click('#sound')
+ page.wait_for_function('plays.length>0')
+ page.click('#sound')
+ assert page.evaluate("plays.every(a=>a.paused)")
+ page.click('#compare')
+ page.wait_for_function("document.querySelector('#ref img').naturalWidth===1920")
+ assert page.inner_text('#pause')=='Resume'
+ assert page.locator('#guide').get_attribute('href').endswith('#s'+item['props'][1])
+ assert page.locator('nav option').count()==21
+ for i in range(2):
+  if i:page.select_option('#frame','1')
+  page.wait_for_timeout(220)
+  page.locator('#stage').screenshot(path=f'qa/{key}-final{i}.jpg',quality=92)
+  if not i:page.locator('#live').screenshot(path=f'qa/{key}-release.jpg',quality=94)
+  assert page.locator('#ref img').evaluate('(im)=>im.naturalWidth')==1920
+  assert page.inner_text('#time').startswith(f"{int(float(item['props'][2+i])//60):02}:")
+ page.click('#ref img')
+ assert page.locator('#zoomRef').is_visible()
+ page.keyboard.press('Escape')
+ page.click('#compare')
+ page.set_viewport_size({'width':390,'height':844})
+ page.wait_for_timeout(160)
+ width=page.evaluate("document.body.scrollWidth")
+ assert width<=392,(key,width)
+ assert not page.inner_text('#status'),page.inner_text('#status')
+ assert not page.evaluate("!!study.renderer?.getContext().isContextLost()")
+ assert not errors,errors
+ print(key,'audio and both comparisons OK, mobile width',width,'resets',page.evaluate('resets'),flush=True)
 with sync_playwright() as p:
  b=p.chromium.launch(args=['--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl'])
- for f in files:
-  if len(sys.argv)>1 and not any(s in f.name for s in sys.argv[1:]):continue
-  print(f)
-  page=b.new_page(viewport={'width':1280,'height':820})
-  page.set_default_timeout(95000)
-  errors=[]
-  page.on('pageerror',lambda e:errors.append(str(e)[:200]))
-  page.on('console',lambda m:errors.append(m.text[:350]) if m.type=='error' else None)
-  page.add_init_script("""window.plays=[];const orig=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(){this.addEventListener('playing',()=>plays.push([this.duration,this.volume]),{once:true});return orig.apply(this,arguments)}""")
-  page.goto(f.resolve().as_uri())
-  if errors: print(errors);raise ValueError()
-  page.wait_for_function('window.study!==undefined')
-  page.evaluate("async()=>await study.ready")
-  page.wait_for_timeout(800)
-  compare=f.stem=='Compare'
-  if compare:
-   for i in range(5):
-    page.locator('nav button').nth(i).click()
-    page.evaluate("async()=>await study.ready")
-    page.wait_for_timeout(1300)
-    page.select_option('#frame','1')
-    page.wait_for_timeout(400)
-    assert page.locator('#ref img').evaluate('(img)=>img.naturalWidth')==1920
-    assert Path('docs/Studies',page.locator('#openStudy').get_attribute('href')).exists()
-    page.screenshot(path='qa/gallery'+str(i)+'.jpg',quality=90)
-    assert not page.inner_text('#status') and not page.evaluate('study.renderer.getContext().isContextLost()')
-    print(i,page.title(),page.locator('h1').inner_text())
-   page.close()
-   assert not errors,errors
-   continue
-  page.click('#sound')
-  page.wait_for_function("plays.length>0")
-  print('Audio',page.evaluate("plays"))
-  page.click('#sound')
-  page.screenshot(path='qa/'+f.stem+'-solo.jpg',quality=90)
-  page.click('#compare')
-  assert page.locator('#pause').inner_text()=='Resume'
-  for j in range(2):
-   if j:page.select_option('#frame','1')
-   page.wait_for_timeout(550)
-   page.locator('#stage').screenshot(path='qa/'+f.stem+'-pair'+str(j)+'.jpg',quality=93)
-  page.click('#ref img')
-  assert page.locator('dialog').is_visible()
-  page.keyboard.press('Escape')
-  page.click('#compare')
-  page.set_viewport_size({'width':390,'height':844})
-  page.wait_for_timeout(300)
-  page.screenshot(path='qa/'+f.stem+'-mobile.jpg',quality=85,full_page=True)
-  print('mobile width',page.evaluate("document.body.scrollWidth"))
-  if f.name.startswith('01'):
-   page.click('#pause');page.click('[data-p="0"]')
-   a=page.locator('canvas').bounding_box()
-   page.mouse.move(a['x']+.1*a['width'],a['y']+.5*a['height'])
-   page.mouse.down();page.mouse.move(a['x']+.68*a['width'],a['y']+.5*a['height']);page.mouse.up()
-   assert int(page.locator('[aria-label=Scan]').input_value())>600
-   page.locator('[aria-label=View]').press('End')
-   page.click('[data-p="1"]')
-   assert page.locator('[aria-label=Scan]').input_value()=='1000'
-   page.click('[data-auto]');assert page.inner_text('#pause')=='Pause'
-   page.wait_for_function("document.querySelector('[aria-label=Scan]').value<950")
-  page.click('#restart');page.wait_for_timeout(500)
-  print('errors',errors);assert not errors
-  assert not page.inner_text('#status') and not page.evaluate('study.renderer.getContext().isContextLost()')
+ if not sys.argv[1:] or '--site' in sys.argv:
+  page=b.new_page(viewport={'width':1380,'height':880})
+  page.goto(site('index.html'))
+  assert page.locator('article').count()==21
+  page.locator('.filters button').filter(has_text="Data").click()
+  assert page.locator("article:visible").count()==2
+  page.get_by_role('link',name='Prompt guide',exact=True).click()
+  page.wait_for_url('**/opus-5-6-showcases.html')
+  page.wait_for_load_state('load')
+  print(page.title(),page.locator('article').count(),page.locator('article a[href^="Studies/"]').count())
+  assert page.locator('article').count()==21 and page.locator('article a[href^="Studies/"]').count()==21
+  page.locator('#q').fill('kyoto')
+  assert page.locator('article:visible').count()==1
+  page.locator('article:visible a[href^="Studies/"]').click()
+  page.wait_for_url('**/13-Kyoto.html*')
+  assert page.locator('h1').inner_text()=='Kyoto in bloom'
+  page.goto(site('Studies/Compare.html')+'#seating')
+  page.wait_for_url("**/11-Seating.html?compare=1*")
+  page.wait_for_selector('#reference',state='visible')
+  page.select_option('nav select','kyoto')
+  page.wait_for_url("**/13-Kyoto.html?compare=1*")
+  page.wait_for_selector('#reference',state='visible')
   page.close()
+  print('Gallery, prompt links, deep links and scene switching passed.',flush=True)
+ failures=[]
+ for key in [k for k in sys.argv[1:] if k!='--site'] or catalog:
+  page=b.new_page(viewport={'width':1390,'height':860})
+  try:test(page,key)
+  except Exception as e:
+   print(key,'FAIL',str(e)[:500],flush=True)
+   failures.append(key)
+  finally:page.close()
  b.close()
-
+ assert not failures,failures

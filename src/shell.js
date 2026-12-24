@@ -6,12 +6,20 @@ for(const event of ['input','change','click','pointerdown','pointermove','keydow
  document.addEventListener(event,e=>{if(event!=='pointermove'||e.buttons)redraw=true},true)
 }
 const ids=Object.keys(factories)
-const multi=ids.length>1
-const files={koi:'01-Koi',venice:'02-Venice',thread:'03-Thread',savanna:'04-Savanna',portrait:'05-Portrait'}
+const multi=new URLSearchParams(location.search).has('compare')
+const catalog=DATA.catalog
+const toPage=(k,side)=>catalog[k].file+'.html'+(side?'?compare=1':'')
 compare=multi
 document.body.classList.toggle('multi',multi)
 let openStudy=$('#openStudy')
-if(!multi){$('nav').hidden=true;$('.brand').innerHTML='Study <i>'+files[ids[0]].slice(0,2)+'</i> &nbsp; / &nbsp; Five Studies';openStudy.hidden=true}
+openStudy.hidden=!multi
+$('.brand').textContent='Astra Studies'
+const select=document.createElement('select')
+select.setAttribute('aria-label','Choose a study')
+for(const [k,v] of Object.entries(catalog))select.add(new Option(v.file.slice(0,2)+'  '+v.props[0],k))
+select.value=ids[0]
+select.onchange=()=>{location.href=toPage(select.value,compare)}
+$('nav').append(select)
 let refZoom=$('#zoomRef')
 $('#ref img').onclick=()=>{refZoom.querySelector('img').src=$('#ref img').src;refZoom.showModal()}
 refZoom.onclick=()=>refZoom.close()
@@ -20,7 +28,9 @@ window.addEventListener('error',e=>message(e.message))
 window.addEventListener('unhandledrejection',e=>message(String(e.reason)))
 function audio(name,gain){const a=new Audio(DATA.sound[name]);a.gain=gain;a.volume=Math.min(1,gain*vol);return a}
 function play(name,gain=1,start=0,duration=0){
- if(!enabled||!DATA.sound[name])return
+ if(!enabled||!DATA.sound[name]||document.hidden)return
+ if(playing.size>=10)playing.values().next().value?.pause()
+ if(playing.size>=10)playing.delete(playing.values().next().value)
  const a=audio(name,gain);a.currentTime=start;playing.add(a)
  const stop=()=>{a.pause();playing.delete(a)}
  a.onended=stop;a.play().then(()=>{if(duration)setTimeout(stop,duration*1000)}).catch(stop)
@@ -48,19 +58,19 @@ function tick(ms){
 }
 function moment(){
  const {props,refs}=DATA.scenes[id],i=+frame.value
- $('#ref img').src=refs[i];$('#time').textContent='00:'+props[i+2]+' ↗';$('#time').href='https://www.youtube.com/watch?v=9dtmORfyRyg&t='+Math.floor(+props[i+2])+'s'
+ $('#ref img').src=refs[i];$('#time').textContent=String(Math.floor(+props[i+2]/60)).padStart(2,'0')+':'+(+props[i+2]%60).toFixed(2).padStart(5,'0')+' ↗';$('#time').href='https://www.youtube.com/watch?v=9dtmORfyRyg&t='+Math.floor(+props[i+2])+'s'
  paused=true;sync();app.preset(i);resize()
 }
 function launch(key){
  mute();if(app){const renderer=app.renderer;app.dispose();renderer?.forceContextLoss();app=null}
  live.replaceChildren();ui.replaceChildren();message('');canvas=document.createElement('canvas');live.append(canvas)
- if(lowMemory)canvas.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true})
+ if(lowMemory&&!['seating','kyoto','asteroids','offsite'].includes(key))canvas.getContext('webgl2',{antialias:false,preserveDrawingBuffer:true})
  id=key;t=0;paused=false;history.replaceState(null,'','#'+key)
  for(let b of $('nav').children)b.classList.toggle('active',b.dataset.id===id)
  const {props}=DATA.scenes[id];$('#guide').href='../opus-5-6-showcases.html#s'+props[1];$('h1').textContent=props[0];$('.sub').textContent=' / '+props[6]
- openStudy.href=files[key]+'.html'
+ openStudy.href=toPage(key,false)
  frame.replaceChildren(...[0,1].map(i=>new Option(props[i+4],i)))
- loop=['koi','venice','savanna'].includes(id)&&DATA.sound[id]?audio(id,id==='venice'?.64:.8):null
+ loop=catalog[id].loop&&DATA.sound[id]?audio(id,id==='venice'?.64:.8):null
  if(loop)loop.loop=true
  app=factories[id]({canvas,ui,play,assets:DATA.assets})
  canvas.addEventListener('webglcontextlost',e=>{
@@ -78,7 +88,7 @@ function launch(key){
    },250)
  })
  window.study=app
- $('#note').textContent=({koi:'Drag the scan through the koi. The skeletal structure is illustrative.',venice:'Steer with ← →, accelerate with ↑ and brake with ↓. Cross the gold rings in order.',thread:'Pull the loose yarn to undo the knitting. Try the second reference to see the result.',savanna:'Watch the herd at the water’s edge. Compare both moments from the original.',portrait:'Explore how light position changes the face and its catchlights.'})[id]
+ $('#note').textContent=catalog[id].note
  if(compare)moment();else{sync();resize()}
  if(app.ready){
    const current=app
@@ -87,32 +97,30 @@ function launch(key){
    loading.textContent='Loading '+props[0].toLowerCase()+'…';live.append(loading)
    app.ready.then(()=>{if(current===app){draw(0);loading.remove()}}).catch(e=>{loading.textContent='Could not load this scene. Choose Restart.';message(String(e))})
  }
- if(id==='thread')$('#note').textContent='Drag left across the village to unravel the fence and cottage. Drag right to knit them back together.'
- if(id==='portrait')$('#note').textContent='Drag across the portrait to move the lamp. The readings are illustrative. Save portrait exports a PNG.'
- if(id==='savanna')$('#note').textContent='Replay the flock’s takeoff or scrub through the scene. Pause to hold a moment while changing sun and wind.'
  const credit=$('#credit')
  credit.replaceChildren()
+ if(id==='starry')credit.innerHTML='<a href="https://commons.wikimedia.org/wiki/File:Van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg" target="_blank" rel="noopener">Vincent van Gogh · The Starry Night, 1889 · Google Art Project via Wikimedia Commons</a>'
+
  const sources=key==='savanna'?['african-elephant','walking-elephant','giraffe']:key==='portrait'?['latin-american-woman-head']:[]
  if(sources.length){credit.append('CC0 meshes from Mint  ');for(const source of sources){let a=document.createElement('a');a.href='https://mint.gg/free-3d-models/'+source;a.target='_blank';a.rel='noopener';a.textContent=source.replaceAll('-',' ');credit.append(a,'   ')}}
 }
-ids.forEach((key,i)=>{let b=document.createElement('button');b.innerHTML='<small>0'+(i+1)+'</small>'+DATA.scenes[key].props[0];b.dataset.id=key;b.onclick=()=>{if(id!==key)launch(key)};$('nav').append(b)})
 $('#pause').onclick=()=>{paused=!paused;sync()}
 $('#restart').onclick=()=>{compare=false;launch(id)}
 $('#compare').onclick=()=>{compare=!compare;if(compare)moment();else {paused=false;sync();resize()}}
 frame.onchange=moment
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():live.requestFullscreen()
-$('#sound').onclick=()=>{enabled=!enabled;sync();if(enabled&&['thread','portrait'].includes(id))play(id,.8,id==='portrait'?.45:0,1.1);else if(enabled&&paused)play(id,.72,0,1.8)}
+$('#sound').onclick=()=>{enabled=!enabled;sync();if(enabled&&!loop)play(DATA.sound[id]?id:id+'fx',.8,id==='portrait'?.45:0,1.1);else if(enabled&&paused)play(id,.72,0,1.8)}
 $('#volume').oninput=e=>{vol=e.target.value/100;for(let a of [loop,...playing])if(a)a.volume=Math.min(1,a.gain*vol)}
 document.addEventListener('visibilitychange',sync)
 function resumeOnAction(){if(paused){paused=false;sync()}}
 document.addEventListener('keydown',e=>{
- if(id!=='venice')return
+ if(!['venice','rooftop','saturn','alpine'].includes(id))return
  if(e.target.matches('select,input')||refZoom.open){e.stopPropagation();return}
- if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD'].includes(e.code))resumeOnAction()
+ if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD','Space','KeyR','KeyT'].includes(e.code))resumeOnAction()
 },true)
-live.addEventListener('pointerdown',()=>{if(id==='venice')resumeOnAction()},true)
+live.addEventListener('pointerdown',()=>{if(['venice','rooftop','saturn','alpine'].includes(id))resumeOnAction()},true)
 ui.addEventListener('click',e=>{
- if(e.target.matches('[data-auto].active,[data-play],[data-toggle].active')||id==='venice'&&e.target.matches('button'))resumeOnAction()
+ if(e.target.matches('[data-auto].active,[data-play],[data-toggle].active,[data-run]')||['venice','alpine','saturn','rooftop'].includes(id)&&e.target.matches('button'))resumeOnAction()
 })
 document.addEventListener('fullscreenchange',resize)
 new ResizeObserver(resize).observe(live)

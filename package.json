@@ -1,7 +1,7 @@
 {
   "name": "astra-five-studies",
   "version": "1.0.0",
-  "description": "Five interactive 3D studies based on Arena's Claude Opus 5.6 showcase",
+  "description": "Twenty-one interactive studies based on Arena's Claude Opus 5.6 showcase",
   "private": true,
   "scripts": {
     "build": "python release.py",
@@ -11,6 +11,7 @@
   "author": "",
   "license": "UNLICENSED",
   "dependencies": {
+    "d3-geo": "^3.1.1",
     "esbuild": "^0.25.10",
     "three": "^0.180.0"
   }
