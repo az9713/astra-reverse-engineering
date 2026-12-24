@@ -52,6 +52,12 @@ The [video](https://www.youtube.com/watch?v=9dtmORfyRyg) provides two stills per
 - **Offsite** uses [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) public-domain [1:110m country outlines](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_admin_0_countries.geojson) simplified to exterior rings. Local route diagrams, airfares, flight times and price ranges are examples for the planning exercise. No live booking data is used.
 - Koi anatomy, material particles, wildlife motion, historical animal colors, glacier fracture, eruption dynamics, light metering and flight instruments are visual approximations. The portrait subject and game courses differ from the film. Some instruments use 2D panels over a 3D view. A hardware-accelerated browser is recommended, especially for the ballroom and painting.
 
+## Visual revisions
+
+[Compare both builds with Arena’s frames](https://az9713.github.io/astra-five-studies/revisions.html). The review covers 16 revised studies at two moments each. Select any image to enlarge it, then switch between the source, the previous build and the revised build with the arrow keys. These are browser captures of the same comparison presets. Differences in resolution and motion timing can affect individual pixels. The live study links open the revised code.
+
+The previous build is [a470525](https://github.com/az9713/astra-five-studies/commit/a470525751359e31c20c783d45fe1a30e27b4947). The smartphone, keyboard, seating planner, Kyoto calendar and asteroid chart are unchanged in this visual pass.
+
 ## Comparing the sixteen additions
 
 Use **Compare** in the table above. The left pane shows a frame from Arena, sometimes with two competing models. The right pane starts paused at a corresponding point in the interactive study. Choose the second moment or press **Resume** to see how the study behaves between views. For small labels, use **Solo view** or open the data table.
@@ -64,7 +70,7 @@ Use **Compare** in the table above. The left pane shows a frame from Arena, some
 | Keyboard | Compare the key, switch, plate and board alignment across layouts. | The part names and prices are examples. The exported sheet describes the selected configuration. |
 | Rooftop | Watch the runner take off, land and register a checkpoint. | The route and jump timing are original. Distant buildings and pedestrians have less detail. |
 | Seating | Check which conflicting wishes disappear when you accept a plan. | The sample score moves from 23 to 94. Different scoring rules prevent a direct ranking against the film. |
-| Waltz | Compare the couples’ formation, then move the camera through the hall. | The reconstruction has a central staircase and simplified faces, hands and fabric. |
+| Waltz | Compare the couples’ formation, then move the camera through the hall. | The split staircase and mirrors frame the dancers. Faces, hands and fabric remain simplified in close-up. |
 | Kyoto | Follow the shift between the two groups of 22 springs. | The record table makes it possible to inspect each plotted date. Years absent from the frame stay absent. |
 | Offsite | Pin two cities, change the budget and open the day plan. | The globe uses real coastlines. City routes are schematic and prices are illustrative. |
 | Feathers | Compare wing shape, tucked feet and the cliffs behind the falcon. | The sequence illustrates selected species. Plumage and terrain are stylized. |
@@ -95,6 +101,7 @@ python -m playwright install chromium
 python audit.py
 npm test
 python verify_planners.py
+python verify_revisions.py
 ~~~
 
 `catalog.json` maps permanent study paths to guide entries. The landing page uses `home.tpl`. Individual modules live in `src/` and share `shell.tpl`. Build a single study with `node build.mjs koi` and capture its two comparison states with `python check.py koi`. The guide uses `guide-source/entries.txt`, `timing.py` and `layout.tpl`. GitHub Pages serves `docs/` from the main branch. Commit the rebuilt pages alongside source changes. Earlier links to the five original studies still work.

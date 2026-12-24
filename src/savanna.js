@@ -25,15 +25,16 @@ const skyShader=noiseGLSL+`
 void main(){
   vec3 d=normalize(vWorld-cameraPosition);
   vec2 v=d.xy/max(-d.z,.25);
-  vec3 col=mix(vec3(.91,.64,.342),vec3(.46,.276,.241),smoothstep(-.028,.29,v.y));
-  float cloud=fbm(v*vec2(5.,47.)-vec2(clockTime*.007,0.));
-  col+=vec3(.29,.21,.15)*max(0.,cloud-.51)*smoothstep(.0,.12,v.y);
+  vec3 col=mix(vec3(.868,.592,.304),vec3(.421,.237,.218),smoothstep(-.06,.273,v.y));
+  float cloud=fbm(v*vec2(8.,57.)-vec2(clockTime*.007,0.));
+  col+=vec3(.294,.233,.185)*max(0.,cloud-.55)*smoothstep(.0,.12,v.y);
   float radius=length(v-vec2(-.028,altitude));
-  col+=vec3(.91,.98,.75)*(.256*exp(-radius*4.6)+.39*exp(-radius*17.));
-  col=mix(col,vec3(.996,.982,.929),1.-smoothstep(.0178,.0196,radius));
+  col+=vec3(.95,1.,.89)*(.48*exp(-radius*6.4)+.145*exp(-radius*24.));
+  col=mix(col,vec3(.998,.979,.936),1.-smoothstep(.0167,.0198,radius));
   float hills=noise(vec2(v.x*5.,1.))*.023+.014*noise(vec2(v.x*19.,2.));
-  col=mix(col,vec3(.837,.536,.27),.49*(1.-smoothstep(hills-.022,hills+.006,v.y)));
-  col=mix(col,vec3(.63,.351,.188),.73*(1.-smoothstep(hills*.25-.021,hills*.25+.001,v.y)));
+  col=mix(col,vec3(.702,.429,.245),.56*(1.-smoothstep(hills-.017,hills-.011,v.y)));
+  col=mix(col,vec3(.56,.297,.162),.73*(1.-smoothstep(hills*.25-.011,hills*.25-.005,v.y)));
+  col+=vec3(.19,.16,.108)*exp(-abs(v.y)*29.-abs(v.x+.028)*5.);
 `+output
 const groundShader=noiseGLSL+`
 float shade(vec2 p,vec2 origin,float width,float len){
@@ -47,11 +48,14 @@ void main(){
   vec3 dry=mix(vec3(.34,.126,.064),vec3(.78,.404,.19),scatter);
   float bank=smoothstep(.96,1.19,shore(x));
   vec3 col=dry*(.74+.26*bank);
-  col=mix(col,vec3(.94,.65,.28),.8*(1.-smoothstep(-11.,-2.,x.y)));
-  col*=1.-.47*max(max(shade(x,vec2(-8.9,-.45),1.41,5.),shade(x,vec2(5.68,-1.54),.62,4.)),max(shade(x,vec2(-4.,-1.3),1.44,4.),shade(x,vec2(-.1,-2.1),1.16,4.)));
+  col=mix(col,vec3(.91,.583,.197),.65*(1.-smoothstep(-11.,-2.,x.y)));
+  col*=.8+.24*smoothstep(.22,.69,fbm(x*.39));
+  col*=1.-.47*max(max(shade(x,vec2(-8.9,-.45),1.41,5.),shade(x,vec2(5.68,-1.54),.62,4.)),max(shade(x,vec2(-4.,-1.3),1.44,4.),shade(x,vec2(.72,-2.1),1.16,4.)));
   col*=1.-.3*shade(x,vec2(8.,-22.),1.2,26.);
   col+=.14*exp(-abs(x.x)*.27)*vec3(1.,.7,.31);
   col*=1.-.4*smoothstep(9.,21.,x.y);
+  float longShade=sin(x.x*.55+x.y*1.32)+.86*sin(x.x*1.7-x.y*1.1)+.38*sin(x.x*5.);
+  col*=1.-.44*smoothstep(12.,16.7,x.y)*smoothstep(-.36,1.03,longShade);
   col*=1.-.52*shade(x,vec2(7.3,-42.),1.26,41.);
   col*=1.-.42*shade(x,vec2(-15.,-14.),1.1,25.);
   col=mix(col,vec3(.77,.465,.241),smoothstep(48.,129.,distance(cameraPosition,vWorld)));
@@ -73,25 +77,27 @@ void main(){
  float w=noise(x*vec2(.88,4.35)-vec2(t*.77,t*.73))-.5;
  float wave=rings(x-vec2(5.57,.42),7.)*drinking+rings(x-vec2(-4.5,.21),7.)+rings(x-vec2(-8.9,1.43),8.)+.62*rings(x-vec2(-4.54,12.),6.);
  float intensity=(.5+.6*wind);
- vec2 offset=vec2(.026*v+.017*w,.012*w+.019*v)+wave*vec2(.009,.023);
+ vec2 offset=vec2(.019*v+.012*w,.011*w+.017*v)+wave*vec2(.011,.028);
  vec3 c=texture2D(reflection,vec2(uv.x,1.-uv.y)+offset*intensity).rgb;
  vec3 col=pow(max(c,vec3(0.)),vec3(1./2.2));
- col*=vec3(.82,.736,.662);
+ col*=vec3(.813,.702,.653);
+ float clear=smoothstep(.31,.57,col.r);
+ col*=.66+.42*clear;
  float sunX=abs(uv.x-.470+offset.x*1.22);
- float shine=exp(-sunX*16.)*(.36+.56*col.r);
- col+=vec3(.47,.56,.36)*shine;
- col+=vec3(.4,.38,.31)*(1.-smoothstep(.002,.025,sunX))*smoothstep(.11,.41,col.r);
- col+=.089*wave+.038*w;col*=1.-.15*smoothstep(.84,1.,shore(x));
- col=mix(col,vec3(.591,.29,.12),.11);
- col+=vec3(.065,.029,.007)*smoothstep(.0,.15,.29-col.r);
+ float shine=exp(-sunX*17.)*(.13+.62*col.r+.38*clear);
+ col+=vec3(.454,.527,.39)*shine;
+ col+=vec3(.26,.25,.217)*(1.-smoothstep(.004,.056,sunX))*clear;
+ col+=.13*wave+.022*w;col*=1.-.15*smoothstep(.84,1.,shore(x));
+ col=mix(col,vec3(.603,.274,.136),.115);
+ col+=vec3(.046,.021,.006)*smoothstep(.0,.15,.29-col.r);
  col=mix(col,vec3(.37,.168,.097),.17*smoothstep(.92,1.,shore(x)));
 `+output
 export default function mount({canvas,ui,play,assets}){
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(30,16/9,.1,540),mirror=camera.clone()
- const renderer=new T.WebGLRenderer({canvas,antialias:false,preserveDrawingBuffer:true})
+ const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
  renderer.setPixelRatio(min(1.25,devicePixelRatio))
  const rt=new T.WebGLRenderTarget(1024,576,{type:T.UnsignedByteType})
- scene.fog=new T.FogExp2(0xed913a,.0109)
+ scene.fog=new T.FogExp2(0xe8873a,.0099)
  let seed=117,disposed=false
  function rand(){seed=seed*16807%2147483647;return seed/2147483647}
  const uniforms={clockTime:{value:0},altitude:{value:.096},wind:{value:.71},viewport:{value:new T.Vector2()},reflection:{value:rt.texture},drinking:{value:1}}
@@ -110,6 +116,14 @@ export default function mount({canvas,ui,play,assets}){
  function put(arr,p,s,q,color){dummy.position.copy(p);dummy.scale.copy(s);dummy.quaternion.copy(q);dummy.updateMatrix();arr.push([dummy.matrix.clone(),new T.Color(color)])}
  function paint(arr,g,name){
    const m=new T.InstancedMesh(g,new T.MeshLambertMaterial(),arr.length)
+   m.material.onBeforeCompile=s=>{
+    s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`
+     ${arr===leaves?`
+       float gaps=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+       outgoingLight*=.65+.72*gaps;`:''}
+     outgoingLight+=vec3(.025,.006,.004);
+     #include <opaque_fragment>`)
+   }
    arr.forEach(([mat,c],i)=>{m.setMatrixAt(i,mat);m.setColorAt(i,c)})
    m.name=name;scene.add(m)
  }
@@ -120,7 +134,7 @@ export default function mount({canvas,ui,play,assets}){
  // Branching supports and flattened crowns in several depth planes.
  function acacia(x,z,h,detail){
    const foot=V(x,-.19,z),fork=V(x+(rand()-.5)*h*.09,h*.37,z)
-   limb(foot,fork,h*.047)
+   limb(foot,fork,h*.038)
    for(let i=0;i<7;i++){
      const a=i*2.4,r=(.28+rand()*.34)*h
      const joint=foot.clone().add(V(r*sin(a)*.49,h*(.62+.12*rand()),r*cos(a)*.48))
@@ -130,19 +144,19 @@ export default function mount({canvas,ui,play,assets}){
        let r2=r*(.68+rand()*.73)
        const twig=foot.clone().add(V(r2*sin(q),h*.96-r2*.167+h*rand()*.106,r2*cos(q)))
        limb(joint,twig,h*.0091)
-       const s=V(.193,.048,.208).multiplyScalar(h)
+       const s=V(.158,.039,.167).multiplyScalar(h)
        put(leaves,twig,s,new T.Quaternion(),0x513621)
        for(let k=0;k<detail;k++){
           const dx=rand()-.5,dz=rand()-.5
           const p=twig.clone().addScaledVector(V(dx*.47,.055+rand()*.046-hypot(dx,dz)*.158,dz*.47),h)
           const color=rand()<.28?0x78481e:0x482b15
-          put(leaves,p,V(.051,.024,.063).multiplyScalar(h*(.62+rand()*.7)),new T.Quaternion().setFromEuler(new T.Euler(rand()*.34,rand(),rand()*.56-.28)),color)
+          put(leaves,p,V(.04,.019,.051).multiplyScalar(h*(.62+rand()*.7)),new T.Quaternion().setFromEuler(new T.Euler(rand()*.34,rand(),rand()*.56-.28)),color)
        }
      }
    }
  }
- acacia(-15,-14,8.26,59);acacia(20.3,-11,8.31,49)
- acacia(-17.4,-32,6.13,24);acacia(6.48,-42,7.47,43)
+ acacia(-15,-14,8.57,59);acacia(20.3,-11,8.51,49)
+ acacia(-17.4,-32,6.13,24);acacia(6.48,-42,7.77,43)
  for(let f of [-.48,-.409,-.324,-.211,-.182,.019,.056,.128,.222,.36,.43]){
    const d=98+rand()*41
    acacia(f*d,32-d,4+rand()*2.1,6)
@@ -152,13 +166,15 @@ export default function mount({canvas,ui,play,assets}){
  // Crossed, leaning blades with amber tips and shaded roots.
  const verts=[],tints=[]
  function tuft(x,z,h,count){
-   const color=new T.Color().setHSL(.078+rand()*.028,.79,.309+rand()*.25)
-   const foot=color.clone().multiplyScalar(.142)
+   const color=new T.Color().setHSL(.064+rand()*.027,.83,.358+rand()*.164)
+   const foot=color.clone().multiplyScalar(z>14?.113:.367)
+   const sunPatch=.72+.23*cos(.53*x+sin(.53*z))+.12*sin(1.7*x-.17*z)
+   color.multiplyScalar(sunPatch)
    const d=Math.abs(x-(6.48+(z+42)*.11))
-   if(z>-42&&d<.87)color.multiplyScalar(.32)
+   if(z>-42&&d<1.28){color.multiplyScalar(.23);foot.multiplyScalar(.18)}
    if(z>0&&z<6)color.multiplyScalar(.48)
    for(let k=0;k<count;k++){
-     let a=rand()*TAU,w=.006+h*.033,bend=rand()*.61*h
+     let a=rand()*TAU,w=.004+h*.026,bend=rand()*.52*h
      let bx=x+rand()*.22,bz=z+rand()*.21,dx=sin(a)*bend,dz=cos(a)*bend
      verts.push(bx-w,-.032,bz, bx+w,-.032,bz, bx+dx,h*(.6+.54*rand()),bz+dz)
      tints.push(...foot.toArray(),...foot.toArray(),...color.toArray())
@@ -166,7 +182,7 @@ export default function mount({canvas,ui,play,assets}){
  }
  for(let i=0;i<13500;i++){
    const x=rand()*76-38,z=rand()*-38+3
-   const transition=-7.5+.19*Math.abs(x)+1.7*sin(x*.68)+1.1*cos(x*1.37)
+   const transition=-9.4+.19*Math.abs(x)+1.58*sin(x*.68)+1.1*cos(x*1.37)
    if(hypot(x/20,(z-8)/8)<1.094||z>transition+rand()*2.5&&Math.abs(x)<10.9)continue
    tuft(x,z,(.31+rand()*.52)*(.48+.52*ease((transition+2.6-z)*.36)),8)
  }
@@ -234,7 +250,7 @@ export default function mount({canvas,ui,play,assets}){
    animal(1,-8.94,-.64,3.24,.116,true)
    animal(0,-7.19,-1.6,1.52,.21,true)
    animal(1,-4.33,-1.35,3.31,-.41,true)
-   animal(0,-.25,-2.44,2.82,-1.02,true)
+   animal(0,.72,-2.44,2.82,-.77,true)
    animal(2,5.84,-1.42,5.78,-.13,true)
    animal(2,13.24,-11.3,4.89,-.67)
    for(let i=0;i<28;i++){
@@ -242,6 +258,7 @@ export default function mount({canvas,ui,play,assets}){
       if(Math.abs(x)<5||Math.abs(x+13)<5)continue
       animal(i%2,x,z,1.38+rand()*.73,PI*.39+rand()*.97)
    }
+   for(let [x,z,h] of [[-10,-24,2.22],[-7,-29,2.15],[-5,-26,2.2],[1,-27,2.11],[4,-30,2.22],[8,-29,2.15],[12,-28,2.31],[16,-31,2.18]])animal(0,x,z,h,1.61)
    status.remove();lastRender=''
  }
  function articulate(t,drink){
@@ -283,7 +300,7 @@ export default function mount({canvas,ui,play,assets}){
  const birds=[],materials=new Map(),sphere=new T.SphereGeometry(1,11,7)
  function add(group,obj,x=0,y=0,z=0){group.add(obj);obj.position.set(x,y,z);return obj}
  function model(root,g,c,x=0,y=0,z=0){
-   if(!materials.has(c))materials.set(c,new T.MeshLambertMaterial({color:c}))
+   if(!materials.has(c))materials.set(c,new T.MeshLambertMaterial({color:c,emissive:new T.Color(c).multiplyScalar(.096)}))
    return add(root,new T.Mesh(g,materials.get(c)),x,y,z)
  }
  function oval(root,c,x,y,z,w,h,d){const m=model(root,sphere,c,x,y,z);m.scale.set(w,h,d);return m}
@@ -332,8 +349,8 @@ export default function mount({canvas,ui,play,assets}){
    for(let {parent,wings,legs,phase,delay,x,z,grey} of birds){
      const age=max(0,t-delay),f=ease(age/1.08),d=grey?-1:1
      let travel=age*age*.33+age*1.72
-     parent.position.set(x+d*travel,.153+.58*f+max(0,age-.82)*1.27+.059*sin(age*9+phase),z+age*.55)
-     parent.rotation.y=d*1.37;parent.rotation.x=-.13*f
+     parent.position.set(x+d*(travel-.58),.181+.78*f+max(0,age-.82)*(grey?.65:1.47)+.059*sin(age*9+phase),z+age*.55)
+     parent.rotation.y=d*(1.16+.15*sin(phase+age));parent.rotation.x=-.1*f
      parent.visible=age<6
      for(let i=0;i<2;i++){
        const s=i===0?-1:1
@@ -381,7 +398,7 @@ export default function mount({canvas,ui,play,assets}){
    articulate(phase,drink)
    fly(phase)
    const motion=ease((phase-.26)/6.41)-ease((phase-8.4)/5.56)
-   const height=3.38+.19*motion
+   const height=3.04+.24*motion
    camera.position.set(0,height,32-4.11*motion)
    camera.lookAt(0,height-.59,0)
    mirror.position.copy(camera.position);mirror.position.y=-height;mirror.lookAt(0,.59-height,0)

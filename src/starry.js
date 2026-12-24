@@ -23,7 +23,7 @@ function ribbon(){
  for(let i=0;i<=7;i++){
    let u=i/7,x=u-.5,w=.049+.56*Math.sin(u*PI)**.52
    for(let [a,b] of edge){
-     p.push(x,a*w+4.5*x*x+.14*sin(u*6.),b*w+.29*sin(u*4.1)*a)
+     p.push(x,a*w+4.5*x*x+.14*sin(u*6.),b*w+.29*sin(u*4.1)*a+.09*cos(17.*u+6.*a))
      uv.push(x,a)
    }
  }
@@ -45,7 +45,8 @@ export default function mount(api){
  pigment.onBeforeCompile=s=>{
   s.uniforms.opening=opening
   s.vertexShader='uniform float opening; varying vec2 mark; varying float ramp;\n'+s.vertexShader.replace('#include <begin_vertex>',`
-   mark=uv;ramp=.83+.22*normal.z+.14*normal.y;
+   mark=uv;ramp=.76+.29*normal.z+.18*normal.y;
+   ramp+=.12*sin(dot(instanceMatrix[3].xy,vec2(7.62,2.73)));
    #include <begin_vertex>`).replace('#include <project_vertex>',`
      vec4 mvPosition=instanceMatrix*vec4(transformed,1.);
      vec2 offset=instanceMatrix[3].xy-vec2(16.,169.);
@@ -58,7 +59,13 @@ export default function mount(api){
      gl_Position=projectionMatrix*mvPosition;`)
   s.fragmentShader='varying vec2 mark; varying float ramp;\n'+s.fragmentShader.replace('#include <color_fragment>',`
    #include <color_fragment>
-   float t=mark.y+mark.x*.12;
+   float t=mark.y+mark.x*.12+.016*sin(13.*mark.x+mark.y*8.);
+   float fleck=fract(sin(dot(floor(mark*vec2(233.,79.)),vec2(41.114,76.58)))*4358.532);
+   float detail=1.-smoothstep(.035,.24,fwidth(t));
+   float press=(.55*sin(t*11.+mark.x)+.3*cos(55.*t+mark.x*8.)+.2*sin(t*88.));
+   diffuseColor.rgb*=1.+detail*(.27*press+.21*(fleck-.5));
+   diffuseColor.rgb+=detail*vec3(.056,.063,.075)*pow(max(0.,press),4.);
+   diffuseColor.rgb*=mix(vec3(.95,.97,1.),vec3(1.22,1.08,.95),smoothstep(.14,.58,diffuseColor.r));
    float groove=sin(t*25.)*.092+sin(t*47.+mark.x*5.)*.057+sin(t*107.)*.033;
    diffuseColor.rgb*=ramp+groove*(1.-smoothstep(.02,.18,fwidth(t)));
    diffuseColor.rgb+=pow(max(0.,sin(16.*t+mark.x)),12.)*.008;`)
@@ -149,9 +156,20 @@ export default function mount(api){
      let radius=(164+48*cos(3*t+.32*sin(a))+r(-29,29)+99*(1-s))*pinch
      let x=radius*cos(a)+sin(7.6*s)*45,y=radius*sin(a)+sin(s*10.7)*33
      let source=floor(197+91*sin(3*t+1)+r(-25,25))*w+floor(605+52*cos(t))
-     let size=.22+.78*pinch
-     dab(tunnel,x,y,-s*1530-102,a+1.46-.33*cos(t*3),r(.32,.94),size*r(72,141),size*r(7,15),size*r(3,13),source*4,r(.89,1.6))
+     let size=.21+.79*pinch
+     dab(tunnel,x,y,-s*1530-102,a+1.46-.4*cos(t*3)+.19*sin(i*7.117),r(.21,1.17),size*r(48,132),size*r(4.1,13),size*r(3,17),source*4,r(.79,1.79))
    }
+   // Smaller, broken filaments run along the spiralling knife marks.
+   const hairs=group(6800,'Broken pigment strands')
+   for(let i=0;i<6800;i++){
+     const u=r(),a=r(0,tau),phase=a+5.66*u
+     const fade=1-smooth(u,.65,1),sz=.20+.82*fade
+     const radius=(131+44*cos(3*phase+.32*sin(a))+r(-15,24)+86*(1-u))*fade
+     const j=floor(225+54*sin(phase*5)+r(-38,38))*w+floor(638+70*cos(phase))
+     dab(hairs,radius*cos(a)+sin(7.6*u)*45,radius*sin(a)+sin(u*10.7)*33,-u*1530-102,
+       a+1.43-.44*cos(phase*3)+r(-.22,.22),r(.13,1.24),sz*r(21,62),sz*r(1.1,5.5),sz*r(1.9,5),j*4,r(.64,1.61))
+   }
+   tunnel.add(hairs)
    tunnel.position.set(16,169,0)
  })
  let progress=0,speed=1,auto=true,px=0,py=0,drag

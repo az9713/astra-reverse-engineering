@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Before and after · Astra Studies</title>
+<style>
+:root{color-scheme:dark;--line:#334040;--muted:#b1bebe;--mint:#a6f3dd}
+*{box-sizing:border-box}
+body{background:#0d1011;color:#f3f4ee;font:16px/1.5 "Segoe UI",system-ui,sans-serif;margin:0 auto;width:min(94%,1910px)}
+a{color:var(--mint);text-decoration:none}
+a:hover{text-decoration:underline}
+header,nav,.controls,.heading,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 20px}
+header,footer{padding:18px 0;font-size:14px}
+header{border-bottom:1px solid var(--line)}
+header>a,small,figcaption{font:13px/1.6 Consolas,monospace;letter-spacing:.045em}
+.heading{margin:24px 0 10px}
+h1{font:400 clamp(36px,4vw,68px)/1.08 Georgia,serif;letter-spacing:-.04em;margin:0}
+i{color:var(--mint)}
+select,button{font:inherit;background:#171f20;border:1px solid #425150;border-radius:6px;color:inherit;cursor:pointer;padding:8px 13px;max-width:100%}
+.controls{gap:6px}
+button:hover{border-color:var(--mint)}
+p{color:var(--muted);margin:12px 0 18px;max-width:100ch}
+section{border-top:1px solid var(--line);padding:12px 0 18px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+figure{margin:0}
+figcaption{padding:0 0 7px;color:var(--muted)}
+figure:last-child figcaption{color:var(--mint)}
+.frame{display:block;width:100%;position:relative;overflow:hidden;aspect-ratio:16/9;padding:0;border:0;cursor:zoom-in}
+.frame img{position:absolute;bottom:0;right:0;width:202.15%;height:auto}
+.frame.ref img{left:0;right:auto}
+footer{border-top:1px solid var(--line);color:var(--muted)}
+dialog{padding:12px;background:#0c1011;border:1px solid var(--line);border-radius:10px;width:min(96vw,146vh);max-width:96vw}
+dialog::backdrop{background:#020406e8}
+dialog nav{margin-bottom:10px;gap:7px}
+dialog .frame{cursor:zoom-out}
+button[aria-pressed=true]{color:#112722;background:var(--mint)}
+@media(max-width:760px){.row{grid-template-columns:1fr;gap:17px}.heading{margin-top:17px}header,footer{font-size:13px}nav{gap:10px}.controls,dialog nav{font-size:13px}select{max-width:calc(100vw - 140px)}button{padding:8px 10px}}
+</style>
+</head>
+<body>
+<header><a href="index.html">← ASTRA STUDIES</a><nav><a id="live" href="index.html">Live comparison ↗</a><a id="guide" href="opus-5-6-showcases.html">Prompt guide ↗</a></nav></header>
+<main>
+<div class="heading"><h1>Before <i>&amp; after</i></h1>
+<div class="controls"><button id="prev" aria-label="Previous study">←</button><select aria-label="Choose a revised study" id="scene"></select><button id="next" aria-label="Next study">→</button></div></div>
+<p id="note"></p>
+<div id="grid"></div>
+</main>
+<footer><span>Two moments per study. Select a still to enlarge it and use the arrow keys to switch versions.</span><a href="https://www.youtube.com/watch?v=9dtmORfyRyg">Arena’s original video ↗</a></footer>
+<dialog aria-label="Enlarged comparison"><nav><div id="switches"></div><button id="dismiss">Close</button></nav><div id="zoom"></div></dialog>
+<script>
+const scenes={"koi": {"file": "01-Koi", "props": ["X-ray koi", "05", "23.75", "25.50", "Mid-scan", "Skeleton", "Explorers"], "note": "Look through the fin rays and follow the scanner\u2019s reflection across the floor."}, "venice": {"file": "02-Venice", "props": ["Venice speedboat", "03", "13.50", "15.25", "Approach", "Gate cleared", "Games"], "note": "Compare the fa\u00e7ades, boat trim and reflected light in the canal as the boat clears the first gate."}, "thread": {"file": "03-Thread", "props": ["One loose thread", "09", "43.00", "47.25", "Knitted village", "Unraveling", "Explorers"], "note": "Look at the gaps between stitches on the purple roof, then follow the yarn as the cottage collapses."}, "savanna": {"file": "04-Savanna", "props": ["Savanna", "01", "4.75", "7.50", "Takeoff", "Waterhole", "Worlds"], "note": "Watch the sun\u2019s reflection between the elephants, the flock in flight and the layers of trees behind the waterhole."}, "portrait": {"file": "05-Portrait", "props": ["Portrait lighting", "08", "37.00", "39.50", "Catchlight", "Studio rig", "Tools"], "note": "Compare the direction of the sitter\u2019s gaze and the soft shadows beneath the stool. The two studies use different portrait models."}, "istanbul": {"file": "06-Istanbul", "props": ["Istanbul\u2019s Golden Horn", "02", "10.00", "12.00", "Harbor traffic", "Ferry wakes", "Worlds"], "note": "Follow the bridge to the water\u2019s edge. The new skyline places more buildings between the trees, with a headland beyond the ferries."}, "reef": {"file": "07-Reef", "props": ["Coral reef", "04", "18.00", "20.75", "Two models", "Shoals disperse", "Worlds"], "note": "Look for branching sea fans, five-armed sea stars and suspended particles between the shoals."}, "rooftop": {"file": "10-Rooftop", "props": ["Rooftop run", "10", "49.25", "52.25", "First jump", "Checkpoint", "Games"], "note": "Compare the runner\u2019s pose, the laundry line and the street below the first landing."}, "waltz": {"file": "12-Waltz", "props": ["A waltz in Vienna", "12", "59.00", "61.25", "Ballroom", "Turning pairs", "Worlds"], "note": "Look at the ballroom\u2019s split staircase, the dancers\u2019 joined hands, the folds in the skirts and the light reflected in the mirrors."}, "offsite": {"file": "14-Offsite", "props": ["Global offsite", "14", "71.00", "74.75", "Route globe", "Athens itinerary", "Tools"], "note": "Check the three team arrival indicators, then compare the route and itinerary detail. The city map and fares are illustrative."}, "feathers": {"file": "15-Feathers", "props": ["Feathers to flight", "15", "76.00", "80.25", "Anchiornis", "Peregrine", "Explorers"], "note": "Compare the feathered crest and eye, then the falcon\u2019s wing profile and the vegetation along the cliffs."}, "alpine": {"file": "16-Alpine", "props": ["Alpine flight", "16", "83.00", "87.25", "Two cockpits", "Full cockpit", "Simulation"], "note": "Check the light across the instruments and the shadows on the peaks. The mountains are procedurally generated."}, "glacier": {"file": "17-Glacier", "props": ["Perito Moreno", "17", "92.50", "90.50", "Icefall", "Before fracture", "Simulation"], "note": "Look for the exposed fracture behind the falling slab and compare how the ice meets the water."}, "volcano": {"file": "18-Volcano", "props": ["Volcanic island", "18", "99.25", "96.00", "Lightning", "Eruption", "Simulation"], "note": "Follow the offshore plumes into the wind, then look beneath the helicopter for the disturbance on the water."}, "starry": {"file": "19-Starry", "props": ["Inside The Starry Night", "19", "101.50", "104.50", "Painting", "Inside the vortex", "Explorers"], "note": "Compare the lit village windows and the way short streaks of paint interrupt the longer ridges inside the spiral."}, "saturn": {"file": "21-Saturn", "props": ["Rearguard at Saturn", "21", "112.50", "117.00", "Incoming threats", "Engine hit", "Games"], "note": "Look at the carrier\u2019s hull and exhaust against the rings. The lower engine changes color after impact."}}
+const $=s=>document.querySelector(s),ids=Object.keys(scenes),picker=$('#scene'),dialog=$('dialog'),names=['Arena','Previous','Revised']
+let key,row=0,col=0
+for(let s of ids)picker.add(new Option(scenes[s].file.slice(0,2)+'  '+scenes[s].props[0],s))
+const caption=['Arena · Opus 5.6','Astra · Previous build','Astra · Revised build']
+function still(i,j){
+ const btn=document.createElement('button')
+ btn.className='frame'+(j===0?' ref':'')
+ const img=new Image()
+ img.alt=scenes[key].props[0]+' · '+caption[j]+' · moment '+(i+1)
+ img.src='review/'+key+(j===1?'-before':'-after')+i+'.jpg'
+ btn.append(img)
+ btn.onclick=()=>dialog.open?dialog.close():show(i,j)
+ return btn
+}
+function show(i,j){
+ row=i;col=(j+3)%3
+ $('#zoom').replaceChildren(still(i,col))
+ Array.from($('#switches').children,(b,k)=>b.setAttribute('aria-pressed',String(k===col)))
+ if(!dialog.open)dialog.showModal()
+}
+names.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>show(row,i);$('#switches').append(b)})
+$('#dismiss').onclick=()=>dialog.close()
+function view(id){
+ key=Object.hasOwn(scenes,id)?id:'saturn'
+ const {props,file,note}=scenes[key]
+ picker.value=key
+ $('#note').textContent=note
+ $('#live').href='Studies/'+file+'.html?compare=1'
+ $('#guide').href='opus-5-6-showcases.html#s'+props[1]
+ const board=$('#grid')
+ board.replaceChildren()
+ for(let i=0;i<2;i++){
+   let set=document.createElement('section');set.className='row'
+   const secs=Number(props[2+i]),stamp=String(Math.floor(secs/60)).padStart(2,'0')+':'+(secs%60).toFixed(2).padStart(5,'0')
+   for(let j=0;j<3;j++){
+     const f=document.createElement('figure'),cap=document.createElement('figcaption')
+     cap.textContent=caption[j]+(j?'':'  /  '+stamp)
+     f.append(cap,still(i,j));set.append(f)
+   }
+   board.append(set)
+ }
+ history.replaceState(null,'','#'+key)
+}
+function cycle(d){if(dialog.open)show(row,col+d);else view(ids[(ids.indexOf(key)+d+ids.length)%ids.length])}
+picker.onchange=()=>view(picker.value)
+$('#prev').onclick=()=>cycle(-1)
+$('#next').onclick=()=>cycle(1)
+document.addEventListener('keydown',e=>{if(e.target===picker)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();cycle(e.key==='ArrowRight'?1:-1)}})
+view(location.hash.slice(1))
+</script>
+</body>
+</html>

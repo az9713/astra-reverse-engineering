@@ -7,9 +7,9 @@ export default function mount({canvas,ui,play}) {
  let seed=6543
  function rnd(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return seed/4294967296}
  const pick=a=>a[Math.floor(rnd()*a.length)],sides=[-1,1],cream=0xffeed1,white=0xf8f8f2,gold=0xfab335,green=0x07684a,ink=0x152535,red=0xeb283b
- scene.background=new T.Color(0x92cbf4);scene.fog=new T.FogExp2(0xffefce,.0105)
- const sun=new T.DirectionalLight(0xffefd8,2.25);sun.position.set(-4,9,4)
- scene.add(new T.HemisphereLight(0xfff9f0,0xffe3cd,1.84),sun)
+ scene.background=new T.Color(0x8cc6ef);scene.fog=new T.FogExp2(0xffefce,.013)
+ const sun=new T.DirectionalLight(0xffefd8,2.02);sun.position.set(3,9,5)
+ scene.add(new T.HemisphereLight(0xfff9f0,0xffe3cd,2.17),sun)
  const mat=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide})
  const cube=new T.BoxGeometry(),sphere=new T.SphereGeometry(1,9,7),ico=new T.IcosahedronGeometry(1,0),cy=new T.CylinderGeometry(1,1,1,10)
  const obj=new T.Object3D(),v=new V(),col=new T.Color(),nrm=new T.Matrix3()
@@ -115,10 +115,21 @@ export default function mount({canvas,ui,play}) {
   add(cy,gold,s*.184,1.005,-1.07,.077,.04,.077,PI/2);add(cy,cream,s*.184,1.005,-1.045,.063,.012,.063,PI/2)
  }
  person(-.375,.01,-.295,true)
+ for(let s of sides){
+  rod(cream,[s*.792,.866,-1.11],[s*.823,.971,-.512],.028)
+  rod(white,[s*.864,.768,1.94],[s*.89,.793,.84],.018)
+  for(let z of [.81,1.41,1.94])rod(white,[s*.87,.69,z],[s*.865,.78,z],.023)
+  add(cy,gold,s*.888,.725,2.18,.052,.058,.053)
+  box(0x391e14,s*.696,.482,2.47,.145,.041,.025)
+  add(cy,white,s*.705,.264,2.47,.041,.049,.041,PI/2)
+  add(cy,ink,s*.705,.264,2.5,.024,.017,.024,PI/2)
+ }
  add(new T.TorusGeometry(.187,.018,7,16),white,-.37,1.013,-.862,1,1,1,-.34)
  rod(gold,[0,.67,2.256],[0,1.16,2.256],.015)
  for(let i=0;i<3;i++)box([green,cream,red][i],.04+i*.08,1.054,2.256,.081,.18,.014)
  boat.add(finish('Laguna · mahogany runabout',new T.MeshPhongMaterial({vertexColors:true,shininess:60,specular:0x333333,side:T.DoubleSide})))
+ for(let s of sides)quad(0xa7e6fa,[0,.82,-1.38],[s*.78,.82,-1.18],[s*.667,1.34,-1.31],[0,1.406,-1.49])
+ boat.add(finish('Bow windscreen',new T.MeshPhongMaterial({color:0xa8deec,transparent:true,opacity:.38,depthWrite:false,shininess:68,side:T.DoubleSide})))
  const name=document.createElement('canvas');name.width=512;name.height=88
  const pen=name.getContext('2d');pen.fillStyle='#ffe4a2';pen.font='bold 71px Georgia';pen.textAlign='center';pen.fillText('L A G U N A',256,71)
  let label=new T.Mesh(new T.PlaneGeometry(1.18,.214),new T.MeshBasicMaterial({map:new T.CanvasTexture(name),transparent:true}))
@@ -131,15 +142,20 @@ export default function mount({canvas,ui,play}) {
    shader.vertexShader='varying vec3 streetPos;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n streetPos=position;')
    shader.fragmentShader='varying vec3 streetPos;\n'+shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
      vec3 p=streetPos;
-     float light=.63+.37*smoothstep(.15,4.8,p.y);
-     float direction=.806+.194*smoothstep(.22,.56,p.x*.34+p.y*.31);
-     float base=1.-smoothstep(.9,3.35,p.y);
+     float light=.56+.44*smoothstep(-.04,3.4,p.y);
+     float direction=.83+.17*smoothstep(.22,.56,p.x*.34+p.y*.31);
+     float base=1.-smoothstep(1.12,4.25,p.y);
      float dust=fract(sin(dot(floor(p.yz*10.),vec2(6.821,12.6)))*2737.);
      float rough=fract(sin(dot(floor(p.yz*44.),vec2(8.62,2.11)))*8672.);
      vec2 mortar=fract(vec2(p.z*2.+.5*mod(floor(p.y*4.),2.),p.y*4.));
-     float bright=(1.-smoothstep(.02,.072,min(mortar.x,mortar.y)))*base*step(7.6,abs(p.x));
+     float bright=(1.-smoothstep(.02,.072,min(mortar.x,mortar.y)))*base*step(4.,abs(p.x));
+     float course=fract(sin(dot(floor(vec2(p.z*2.+.5*mod(floor(p.y*4.),2.),p.y*4.)),vec2(53.13,9.24)))*7554.);
+     float weather=.86+.052*sin(p.y*5.1+sin(8.17*p.z))+.043*sin(p.z*21.+p.y*3.6)+.05*sin(p.z+p.y*4.);
+     float soot=(1.-smoothstep(.04,.88,fract(p.y/3.01-.12)))*smoothstep(2.9,3.1,p.y);
+     diffuseColor.rgb*=mix(weather,1.,dot(diffuseColor.rgb,vec3(.25)))*(.93+.12*course*base)*(1.-soot*.052);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.76,.65,.51),bright*.26);
-     diffuseColor.rgb*=light*direction*(.916+.045*dust+.083*rough);
+     diffuseColor.rgb*=light*direction*(.913+.088*dust+.092*rough);
+     diffuseColor.rgb*=mix(vec3(.5,.635,.355),vec3(1.),smoothstep(.16,.61,p.y+.118*course));
    `)
  }
  function buildPalazzo(x,z,side,floors,hue,shutter,style,quay) {
@@ -147,8 +163,11 @@ export default function mount({canvas,ui,play}) {
   let H=3.25+floors*3.01
   wall(-2.5,H/2,0,5,H,10,hue)
   wall(.04,3.29,0,.3,.16,9.99,cream)
+  wall(.015,3.15,0,.135,.127,9.99,0x854832)
   wall(.045,H-.096,0,.24,.22,10.01,cream)
   wall(.113,H+.08,0,.54,.14,10,0x8e4230)
+  for(let j=-9;j<=9;j++)wall(.145,H-.34,j*.51,.26,.26,.15,cream)
+  wall(.12,H-.22,0,.23,.18,9.99,0xf6c997)
   box(0xbb5935,X(-2.2),H+.47,z,5.43,.23,10,0,0,-side*.145)
   wall(-1.2,H+1.1,1,.63,2,.57,hue);wall(-1.2,H+2.1,1,.81,.21,.8,0x9d4430)
   const arched=(d,y,t,w,h,c)=>{
@@ -159,13 +178,18 @@ export default function mount({canvas,ui,play}) {
    let t=k*3.07
    if(k===0||quay){
     arched(.074,2.29,t,1.85,2.05,cream);arched(.102,2.29,t,1.5,2.14,0x4b2a22)
-    for(let s of sides)wall(.173,1.46,t+s*.346,.045,1.66,.62,0x653725)
+    for(let s of sides){
+     wall(.173,1.46,t+s*.346,.045,1.66,.62,0x653725)
+     for(let j=0;j<2;j++){wall(.206,1.08+j*.76,t+s*.34,.04,.68,.51,0x9d5e3a);wall(.232,1.08+j*.76,t+s*.34,.023,.58,.42,0x54251a)}
+     wall(.244,1.62,t+s*.104,.08,.13,.08,gold)
+    }
     wall(.216,1.58,t,.07,.064,.07,gold)
    }else{
     wall(.076,1.953,t,.125,1.405,1.27,cream)
     wall(.146,1.96,t,.066,1.17,1.049,ink);wall(.187,1.96,t,.06,1.2,.06,cream)
    }
    if(quay){
+    for(let n of [-1,1])rod(0x534133,[X(.25),2.16,z+t+n*1.21],[X(1.57),2.65,z+t+n*1.21],.026)
     for(let j=-4;j<=4;j++){
      let c=j%2===0?[red,green,0xe79817,0x1d65a4][style]:cream
      box(c,X(.84),2.94,z+t+j*.298,1.723,.061,.301,0,0,side*.32)
@@ -181,14 +205,20 @@ export default function mount({canvas,ui,play}) {
     }
     wall(.174,y,t,.064,1.885,.054,cream);wall(.17,y+.42,t,.065,.067,1.19,cream)
     wall(.186,y-1.047,t,.434,.133,1.659,cream)
+    wall(.057,y-1.197,t,.101,.13,1.57,0x8f4735)
     if(style!==2)for(let s of sides){
      wall(.14,y,t+s*.938,.126,1.958,.48,shutter)
      wall(.215,y-.003,t+s*.938,.04,1.7,.351,0x0c4937)
+     for(let a of [-1,1])wall(.244,y+a*.65,t+s*.938,.035,.066,.41,shutter)
     }
     if(f===0&&k===0){
      wall(.4,y-1.017,t,.906,.176,2.321,cream)
      wall(.814,y-.184,t,.12,.122,2.33,cream)
-     for(let j=-4;j<=4;j++)wall(.81,y-.613,t+j*.266,.085,.799,.1,cream)
+     for(let j=-4;j<=4;j++){
+      wall(.81,y-.613,t+j*.266,.085,.799,.1,cream)
+      add(cy,cream,X(.812),y-.78,z+t+j*.266,.067,.28,.093)
+     }
+     for(let a of [-1,1])wall(.3,y-1.218,t+a*.93,.43,.366,.149,cream)
      for(let s of sides)wall(.45,y-.206,t+1.12*s,.82,.13,.1,cream)
     }else if(rnd()<.38){
      wall(.319,y-.887,t,.31,.218,1.29,0x99392a)
@@ -203,6 +233,18 @@ export default function mount({canvas,ui,play}) {
    add(cy,0xffdf92,u,3.95,z+4,.178,.444,.178)
    add(new T.ConeGeometry(.32,.216,6),ink,u,4.27,z+4)
    for(let j=0;j<2;j++)person(u+side*.72,.675,z-1.26+j*1.82,false,false)
+   for(let j=0;j<10;j++)wall(1.54,.719,j-4.5,2.43,.013,.014,0x9f7b6e)
+   for(let a of [-1,1]){
+    let k=u+side*.63,t=z+3.48*a
+    add(cy,0xaf5d3a,k,.95,t,.261,.47,.261)
+    add(cy,0xe5844c,k,1.17,t,.301,.12,.301)
+    for(let j=0;j<18;j++)add(ico,j%4?0x267348:0xe62c66,k+.26*sin(j*2),1.31+.51*Math.cos(j*.35)**2,t+.24*cos(j*2),.17,.19,.137)
+   }
+  } else if(style===1||style===3){
+   for(let j=0;j<89;j++){
+    let t=j/89,k=z-4.52+t*1.71+.5*sin(j*4),y=3.73-2.16*t+.49*cos(j*2.15)
+    add(ico,j%4?pick([0xff337d,0xec2096,0x9a106b,0xff6dad]):0x227345,X(.34+.14*sin(4.87*j)),y,k,.139,.178,.125)
+   }
   }
  }
  function pole(x,z,c){
@@ -255,10 +297,10 @@ export default function mount({canvas,ui,play}) {
   for(let i=-6;i<=6;i++)rod(ink,[i*1.6,Y(i*1.6),z],[(i+1)*1.6,Y((i+1)*1.6),z],.018)
   for(let k=-4;k<=4;k++){
    let x=k*1.74,y=Y(x),c=pick([red,green,0x1e8ed9,0xe24689,0x7839c1,0xf0bd26])
-   if(rnd()<.48){
+   if(k%2===0||rnd()<.6){
     box(c,x,y-.53,z,.814,1.094,.039)
     for(let s of sides)box(c,x+s*.46,y-.168,z,.486,.351,.046,0,0,-s*.48)
-   }else for(let i=0;i<8;i++)box(i%2?c:cream,x,y-.194*i-.098,z+.08*sin(i*.55),1.41,.206,.05)
+   }else for(let i=0;i<8;i++)box(i%2?c:cream,x,y-.167*i-.098,z+.08*sin(i*.55),1.13,.176,.05)
   }
  }
  function tower(x,z){
@@ -283,9 +325,13 @@ export default function mount({canvas,ui,play}) {
    pole(s*6.63,p-3,pick([red,green,0x084798]))
    if((i+j+(s+1)/2)%3===2)gondola(s*5.96,p+.4)
   }
-  if(i%2===0)laundry(z-8)
-  if(i%3===1)bridge(z+1)
-  if(i===4||i===6)tower(i===4?-13.7:17.3,i===4?z-6:z+7)
+  if(i%2===0)laundry(z-(i?8:13))
+  if(i%3===1)bridge(z-8)
+  if(i===2||i===5)tower(i===2?-8.43:13.3,i===2?z-14:z+7)
+  if(i===4||i===7){
+   // Return facades at the outside of the bend, seen between the nearer cornices.
+   for(let j=0;j<3;j++)buildPalazzo((i===4?-1:1)*(13.3+j*3),z-6.1,i===4?-1:1,2,[0xed9252,0xdd6f42,0xe29e6f][j],green,0,false)
+  }
   for(let j=0;j<xyz.length;j+=3){let s=xyz[j+2],a=Math.floor(s/10)*10;xyz[j]+=T.MathUtils.lerp(bend(a),bend(a+10),(s-a)/10)}
   const street=finish('Canal block '+(i+1),brick)
   segments.push({street,z});scene.add(street)
@@ -304,17 +350,20 @@ export default function mount({canvas,ui,play}) {
    float ripple2=noise(p.yx*.8+clock)+.45*noise(p.yx*3.+clock*2.)-.72;
    vec2 uv=vec2(st.x,1.-st.y)+vec2(rip*.015,ripple2*.029)*clamp(13./clip.w,.1,1.);
    vec3 refl=texture2D(reflection,uv).rgb;
-   float fres=clamp(.82-(cameraPosition.y/clip.w)*.95,.16,.75);
-   vec3 c=mix(vec3(.003,.37,.328)+vec3(.04,.062,.064)*rip,refl,fres);
+   float fres=clamp(.75-(cameraPosition.y/clip.w)*.72,.18,.64);
+   vec3 c=mix(vec3(.008,.341,.312)+vec3(.04,.062,.064)*rip,refl,fres);
+   c*=.81+.23*noise(p*.17+clock*.08);
+   c*=1.-.23*smoothstep(.19,.64,ripple2);
    float d=world.z-stern.z;float x=abs(world.x-stern.x+d*stern.y);
    float wave=noise(vec2(x*6.,d*4.-clock*11.))+.44*noise(vec2(x*16.,d*12.-clock*24.));
    float foam=1.-smoothstep(.19,1.68,abs(x-.45)-.112*d+.53*rip);
    foam*=smoothstep(1.66,2.59,d);foam+=.67*(1.-smoothstep(.04,.38,abs(x-(1.+.32*d))+.11*rip))*smoothstep(-1.2,.45,d);
    float edge=abs(world.x-3.3*sin(world.z*.069813)+2.15*sin(world.z*.10472));
-   c*=1.-.44*smoothstep(3.7,7.4,edge); c*=1.-.22*smoothstep(1.4,7.,world.x);
+   c*=1.-.49*smoothstep(3.7,7.4,edge); c*=1.-.33*smoothstep(1.4,7.,world.x);
+   c*=.63+.37*smoothstep(1.1,4.1,abs(mod(world.z+58.,60.)-30.)+.28*rip);
    c=mix(c,vec3(.82,1.,.997),smoothstep(.29,.89,foam*wave)*motion);
    c+=vec3(.6,.8,.8)*smoothstep(.627,.713,rip)+vec3(.5,.61,.61)*smoothstep(7.25,7.42,edge+rip*.24);
-   c=mix(c,vec3(.99,.875,.656),smoothstep(37.,93.,clip.w));
+   c=mix(c,vec3(.44,.472,.43),smoothstep(33.,81.,clip.w));
    gl_FragColor=vec4(c,1.);
    #include <colorspace_fragment>
   }`
@@ -325,11 +374,11 @@ export default function mount({canvas,ui,play}) {
  const gates=lanes.map((lane,i)=>{
   let distance=15+41*i,x=center(distance)+lane
   const mesh=new T.Group()
-  const hoop=new T.Mesh(new T.TorusGeometry(2.44,.073,8,72),new T.MeshBasicMaterial({color:0xffcf53}))
+  const hoop=new T.Mesh(new T.TorusGeometry(2.44,.055,8,72),new T.MeshBasicMaterial({color:0xffce57,transparent:true,opacity:.76}))
   const halo=new T.Mesh(new T.PlaneGeometry(7.8,7.8),new T.ShaderMaterial({
    transparent:true,blending:T.AdditiveBlending,depthWrite:false,
    vertexShader:`varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-   fragmentShader:`varying vec2 v;void main(){float r=length(v-.5)*7.8;float a=.64*exp(-abs(r-2.44)*2.38)+.21*(1.-smoothstep(0.,3.38,r));gl_FragColor=vec4(1.,.48,.032,a);}`
+   fragmentShader:`varying vec2 v;void main(){float r=length(v-.5)*7.8;float a=.36*exp(-abs(r-2.44)*1.65)+.31*(1.-smoothstep(.5,3.32,r));gl_FragColor=vec4(1.,.52,.066,a);}`
   }))
   mesh.add(hoop,halo)
   for(let s of sides)box(0xffd970,s*.416,-.42,0,.197,1.369,.101,0,0,s*.749)
@@ -401,10 +450,10 @@ export default function mount({canvas,ui,play}) {
   progress(dt)
   const px=x+center(distance),yaw=(center(distance+1)-center(distance-1))*.5+vx*.034
   boat.position.set(px,.014*sin(t*4),-distance);boat.rotation.set(.012*sin(t*3),-yaw,-vx*.016)
-  const bridgeDistance=abs(T.MathUtils.euclideanModulo(distance-28.94+30,60)-30)
+  const bridgeDistance=abs(T.MathUtils.euclideanModulo(distance-37.94+30,60)-30)
   const clearance=1-T.MathUtils.smoothstep(bridgeDistance,2,8)
-  camera.position.set(center(distance-9)+x*.761,4.59-clearance*.91,-distance+9.94)
-  camera.lookAt(center(distance+10)+x*.56,-.27,-distance-10)
+  camera.position.set(center(distance-9)+x*.761,4.33-clearance*.73,-distance+10.45)
+  camera.lookAt(center(distance)*1.17-.17*center(distance-9)+x*.56,.27,-distance-10)
   birds.position.set(1.74*sin(t*.467),sin(t*.422),-distance)
   for(let {street,z} of segments){
    const k=Math.floor((distance+z+150)/180)
@@ -424,7 +473,7 @@ export default function mount({canvas,ui,play}) {
    obj.scale.set(.038,.146,.043).multiplyScalar(flash*1.7);obj.rotation.set(0,0,t*6+i);obj.updateMatrix();spark.setMatrixAt(i,obj.matrix)
   }
   spark.instanceMatrix.needsUpdate=true
-  score.textContent=count+' / 12 gates';timer.textContent=remaining.toFixed(1)
+  score.textContent=count+' / 12 gates   '+('●'.repeat(count))+('○'.repeat(12-count));timer.textContent=remaining.toFixed(1)
   speed.textContent=status==='race'||status==='ready'||status==='cleared'?Math.round(forward*3.6)+' km/h':'Finish'
   notice.textContent=document.querySelector('#pause')?.textContent==='Resume'?'Resume to race':status==='win'?'All gates cleared  ·  '+remaining.toFixed(1)+' s left':status==='lost'?'Time expired  ·  Try again':misfire?'Missed gate  ·  Approach again':flash?'+3 seconds':status==='ready'?'Press ↑ or tap the water to race':''
   notice.style.display=notice.textContent?'':'none'

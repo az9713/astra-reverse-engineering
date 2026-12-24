@@ -6,7 +6,8 @@ catalog=json.loads(Path('catalog.json').read_text(encoding='utf8'))
 sound=set()
 with zipfile.ZipFile('Astra-Studies.zip') as z:
  files={p.relative_to("docs").as_posix() for p in Path('docs').rglob('*') if p.suffix in ['.html','.jpg']}
- assert set(z.namelist())==files and len(files)==45
+ assert set(z.namelist())==files and len(files)==110
+ assert len(list(Path('docs/review').glob('*.jpg')))==64
  for name in files:
   content=z.read(name)
   assert content==Path('docs',name).read_bytes()

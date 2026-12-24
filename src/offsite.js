@@ -92,7 +92,16 @@ export default function mount({canvas,ui,play}){
    if(!visible(ll)||!dest[2][i])return
    const [x,y]=projection(ll),dx=[21,-64,-37][i],dy=i===1?-36:38
    dot(x,y,9,color,'white',3);tag(name,x+dx,y+dy,'white',color)
-   tag(hm(dest[2][i]),x+dx,y+dy+(dy>0?30:-30),color,'#f7fbf6d9',16)
+   tag(hm(dest[2][i])+' · '+(dest[2][i]>13?'via hub':'direct'),x+dx,y+dy+(dy>0?30:-30),color,'#f7fbf6d9',16)
+  })
+  // Each team has its own airborne interval within the common local timeline.
+  box(28,590,317,218,'#f9fbf8ea',7)
+  label('Team arrivals',48,617,21,ink,700)
+  groups.forEach(([name,,color],i)=>{
+    let dur=dest[2][i],f=dur?clamp(1+(time-flightTimes[i])/dur,0,1):1,y=658+i*54
+    label(name,48,y,18,ink,600)
+    label(!dur?'Local':f===1?'Arrived':f===0?'Waiting':hm((1-f)*dur)+' left',322,y,16,color,600,'right')
+    box(48,y+17,274,4,'#d6e3e4');box(48,y+17,274*f,4,color);dot(48+274*f,y+19,5,color)
   })
   let hour=Math.floor(time)
   label((time<24?'Mon 12':'Tue 13')+' Apr, '+String(hour%24).padStart(2,'0')+':'+String(Math.floor(time%1*60+.000001)).padStart(2,'0'),84,871,24,ink,700)
@@ -105,17 +114,35 @@ export default function mount({canvas,ui,play}){
  function local(){
   const city=cities[pick],rng=random(46+pick*15485863)
   box(0,0,1532,968,'#eef3ed')
-  for(let n=0;n<28;n++){let x=1500*rng(),y=940*rng();box(x,y,90*rng()+30,45*rng()+20,'#dbe8dd',12)}
-  for(let j=0;j<27;j++){let x=1600*rng(),y=-20
-   c.beginPath();c.moveTo(x,y)
-   for(let k=0;k<10;k++){let dx=(rng()-.5)*135,dy=100;c.lineTo(x+=dx,y+=dy)}
-   c.strokeStyle=j%9?'#cfdcda':'#bbc9c7';c.lineWidth=j%9?1.1:4;c.stroke()
+  // Schematic urban fabric. Streets align within districts and meet larger routes.
+  const roads=random(433+pick)
+  for(let i=0;i<14;i++){
+    const x=420+roads()*713,y=201+roads()*522
+    c.save();c.translate(x,y);c.rotate((roads()-.5)*1.4)
+    let pitch=11+roads()*15,cols=3+Math.floor(roads()*6),rows=4+Math.floor(roads()*5)
+    for(let j=0;j<rows;j++)for(let k=0;k<cols;k++){
+      if(roads()<.16)continue
+      box(j*pitch,k*pitch*1.25,pitch-3,pitch*1.25-3,roads()<.08?'#dbe8d9':'#e6ece7',1)
+    }
+    c.restore()
+  }
+  for(let j=0;j<22;j++){
+    let x=(j%6)*305-15,y=Math.floor(j/6)*308-22
+    c.beginPath();c.moveTo(x,y)
+    for(let k=0;k<6;k++){x+=(j%2?52:12)+roads()*32;y+=(j%2?13:56)+roads()*21;c.lineTo(x,y)}
+    c.strokeStyle='#d2dedc';c.lineWidth=2;c.stroke()
+  }
+  for(let j=0;j<9;j++){
+    let theta=j*.7+pick*.18,dx=Math.cos(theta),dy=Math.sin(theta)
+    c.beginPath();c.moveTo(693,438)
+    for(let k=1;k<=14;k++)c.lineTo(693+k*dx*74+(roads()-.5)*52,438+k*dy*72+(roads()-.5)*51)
+    c.strokeStyle='#bdcfcf';c.lineWidth=5;c.stroke();c.strokeStyle='#f9fbfa';c.lineWidth=3;c.stroke()
   }
   c.fillStyle='#acc8cf';c.beginPath()
   if(pick===0||pick===3||pick===4){
   c.moveTo(0,390)
   for(let j=0;j<=65;j++){let x=j*11;c.lineTo(x,411+Math.pow(j/65,1.5)*596+Math.sin(j*.5)*30+rng()*39)}
-  c.lineTo(0,980);c.closePath();c.fill()
+  c.lineTo(0,980);c.closePath();c.fill();if(!pick)label('Saronic Gulf',254,777,24,'#5b808f',500,'center','Georgia')
   }else{
    c.strokeStyle='#aec8d2';c.lineWidth=pick===2?86:34
    c.moveTo(-100,680);c.bezierCurveTo(365,990,605,180,1010,655);c.bezierCurveTo(1295,919,1345,238,1612,406);c.stroke()
@@ -144,7 +171,10 @@ export default function mount({canvas,ui,play}){
    let name=({Airport:city[0]+' airport',hotel:'Hotel & meetings',walk:city[7],dinner:'Dinner · '+city[6]})[id]
    dot(...point,12,id==='hotel'?yellow:'white',ink,3);tag(name,point[0],point[1]-40,ink,id==='hotel'?yellow:'white')
   }
-  tag(day===0||day===1&&step<4?'12':'36',...here,'white',blue,19)
+  if(src!==dst){
+    dot(...here,29,'#254bbd28')
+    tag(day===0||day===1&&step<4?'12':'36',...here,'white',blue,19)
+  }
   label('Schematic itinerary  ·  routes for illustration',1023,937,18)
   label(dates[day],89,885,26,ink,700);label(agenda[day][step][1],89,920,19)
  }
@@ -179,7 +209,14 @@ export default function mount({canvas,ui,play}){
    text(['Early arrivals','Arrival day','Team workshop','Project reviews','Departure day'][day],129,34,750)
    text(name+'  /  '+dates[day]+' 2027',176,20,600)
    agenda[day].forEach(([hour,event],i)=>{let y=232+108*i;if(step===i)box(1532,y,388,105,yellow)
-    text(hour,y+27,20,650);text(day===1&&pick===5&&i===3?'Hotel check-in':event,y+67,22,650);zone(1532,y,388,105,()=>{time=i;running=true})})
+    const notes=[
+     ['12 guests from Singapore','12 early rooms reserved','Meet in the lobby'],
+     ['12 guests · collect baggage','12 seats · coach to '+cities[pick][6],pick===5?'12 local guests · join at hotel':'12 guests · collect baggage',pick===5?'36 rooms in total':'Coach from the airport','36 places · '+cities[pick][6]],
+     ['36 guests · main meeting room','Tables of six · shared menu','Six groups · breakout rooms',cities[pick][7]],
+     ['Six presentations · 15 min each',cities[pick][7],'Breakout notes due by 18:00','36 places · '+cities[pick][6]],
+     ['Leave bags in the lobby',pick===5?'24 guests · coach to airport':'36 guests · coach to airport','Allow time for check-in']]
+    text(hour,y+18,18,650);text(day===1&&pick===5&&i===3?'Hotel check-in':event,y+49,22,650)
+    text(notes[day][i],y+81,17,450,'#374b48');zone(1532,y,388,105,()=>{time=i;running=true})})
    text('Local times · proposed schedule',825,18)
   }
   box(1556,873,339,61,ink,5);label(mode?'Return to the globe →':'Open day-by-day plan →',1726,903,21,'white',650,'center')

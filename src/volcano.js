@@ -7,10 +7,10 @@ function island(app,u){
  function peak(x,y,z,radius,h,base){
    const rock=loft(),s=r(0,tau)
    rock.ring(base?230:82,base?48:55,(a,j,k)=>{
-     let t=j/(base?47:54),w=radius*(base?1.-pow(t,3):.036+.964*pow(1.-t,2.04))
+     let t=j/(base?47:54),w=radius*(base?1.-pow(t,3):.037+.963*pow(1.-t,1.65))
      let g=.073*sin(a*7+t*1.4+s)+.067*cos(a*4-t*4)+.077*cos(a*11+t*3+s)
      let d=w*(1+g+r(-.038,.038))
-     let X=x+d*cos(a)+sin(t*3)*1.32,Y=y+t*h+(base?.43:1.21)*sin(a*5.23+s+t*5)+r(-.38,.38),Z=z+d*sin(a)*(base?.42:.7)
+     let X=x+d*cos(a)+sin(t*3)*1.32,Y=y+t*h+(base?.43:1.21)*sin(a*5+s+t*5)*min(1,(1-t)*5)+r(-.38,.38),Z=z+d*sin(a)*(base?.42:.7)
      rock.point(X,Y,Z,new T.Color(.5,.51,.52))
    })
    if(!base){
@@ -30,29 +30,31 @@ function island(app,u){
     float crack=fb(vec2(p.x*.34+sin(p.y*.32)*.52,p.y*.095)+roughness*.23);
     float crust=fb(p*vec2(1.22,1.74)+vec2(0.,time*1.7)+P.z*.34);
     float band=abs(crack-.471);
-    float river=.78*(1.-smoothstep(.0,.059,band))+.22*crust;
-    float beach=1.-smoothstep(1.13,3.7,P.y+crack*2.-crust);
+    float river=.75*(1.-smoothstep(.0,.04,band))+.22*crust;
+    float beach=1.-smoothstep(.54,4.21,P.y+crack*2.-crust*1.43);
     float hot=clamp((.6+.4*intensity)*(river+.79*beach-.11*P.y/18.),0.,1.);
     float l=max(0.,dot(N,normalize(vec3(-.7,.88,.28))));
     vec3 rock=(vec3(.035,.027,.044)+vec3(.13,.07,.057)*roughness)*(l*.8+.36);
     float rim=exp(-length(P-vec3(0.,10.,4.))*.15);
     rock+=vec3(.76,.16,.032)*rim;
     rock+=vec3(.12,.14,.21)*flash*(.16+l*.55);
-    vec3 lava=vec3(pow(hot,3.)*2.,pow(hot,6.)*.82,pow(hot,10.)*.32);
+    vec3 lava=vec3(pow(hot,3.)*2.,pow(hot,6.)*.81,pow(hot,10.)*.43);
+    rock+=vec3(.34,.14,.098)*exp(-abs(P.y)*.74)*(.48+.72*roughness);
     gl_FragColor=vec4(rock+lava,1.);
     #include <colorspace_fragment>
    }`})).name=base?'Basalt bench · lava delta':'Spatter cone · lava channels'
  }
- peak(0,-1,0,40,7,true);peak(-15,2,-3,16,19);peak(-9,2,2,11,15);peak(10,1,0,19,23);peak(18,1,-4,12,10)
+ peak(0,-1,0,40,7,true);peak(-15,2,-3,16,19);peak(-9,2,2,11,15);peak(11,1,0,19,20);peak(18,1,-4,12,10)
  const sky=mesh(scene,new T.PlaneGeometry(1110,760),new T.ShaderMaterial({side:T.DoubleSide,uniforms:u,
  vertexShader:`varying vec3 P;void main(){P=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(P,1.);}`,
  fragmentShader:`varying vec3 P;uniform float flash;`+noise+`
  void main(){
   vec3 dir=normalize(P-cameraPosition);float clouds=fb(dir.xy*7.+time*.01);
   float h=max(0.,dir.y);
-  vec3 horizon=mix(vec3(.41,.296,.263),vec3(.12,.23,.31),smoothstep(-.8,.8,dir.x));
-  vec3 c=mix(horizon,vec3(.011,.021,.047),pow(min(1.,h*1.56),.58));
-  c+=(clouds-.5)*.055+vec3(.37,.45,.77)*flash*exp(-length(dir.xy-vec2(0.,.43))*5.);
+  vec3 horizon=mix(vec3(.47,.34,.36),vec3(.14,.261,.35),smoothstep(-.8,.8,dir.x));
+  vec3 c=mix(horizon,vec3(.006,.014,.045),pow(min(1.,h*1.49),.66));
+  c+=(clouds-.5)*.083+vec3(.25,.31,.55)*flash*exp(-length(dir.xy-vec2(0.,.43))*5.);
+  c+=vec3(1.,.591,.41)*exp(-length(dir.xy-vec2(0.,.057))*6.)*.31;
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
  }`}),0,68,-386);sky.name='Dusk'
@@ -61,10 +63,11 @@ function island(app,u){
 // Airborne ash is a turbulent column of soft particles with separate steam vents.
 function clouds(app,u){
  const {scene,r}=app
- const vents=[[0,4,4,57,1],[-32,6,.4,23,.37],[-21,16,.4,25,.46],[17,14,0,19,.29],[34,9,.47,32,.46],[39,3,.2,26,.34],[7,17,.3,8,.18]]
+ const vents=[[-2,4,4,65,1.06],[-40,7,.4,22,.31],[-27,10,.4,32,.36],[13,18,0,19,.145],[29,15,.47,28,.29],[39,5,.2,36,.38],[32,13,.3,21,.16]]
  const seeds=[]
  vents.forEach(([x,z,y,height,size],i)=>{
-   for(let k=0;k<(i?46:166);k++)seeds.push([x,z,y,height,size,r(),r(-1,1),r(-1,1),i])
+   const count=i?46:166
+   for(let k=0;k<count;k++)seeds.push([x,z,y,height,size,(k+r())/count,r(-1,1),r(-1,1),i])
  })
  const pos=new Float32Array(seeds.length*3),data=new Float32Array(seeds.length*4)
  const geo=new T.BufferGeometry()
@@ -75,14 +78,15 @@ function clouds(app,u){
  fragmentShader:`varying vec4 D;uniform float flash,intensity;`+noise+`
  void main(){
  vec2 uv=gl_PointCoord-.5;
- float q=fb(uv*5.1+D.y*11.+time*.35);
- float a=length(uv)+(q-.5)*.39;
- float opacity=(1.-smoothstep(.18,.52,a))*D.w;
- float lit=.85+.56*uv.x+.38*q;
+ float q=fb(uv*5.8+D.y*11.+time*.35);
+ float a=length(uv)+(q-.5)*.42;
+ float opacity=(1.-smoothstep(.21,.49,a))*D.w;
+ float lit=.31+1.42*smoothstep(.17,.93,q-.72*uv.x-.36*uv.y);
  vec3 ash=mix(vec3(.175,.094,.11),vec3(.018,.018,.027),smoothstep(.13,.8,D.z));
- if(D.y<0.)ash=mix(vec3(.35,.28,.25),vec3(.147,.086,.081),smoothstep(.08,.56,D.z));
- ash+=vec3(1.16,.355,.043)*intensity*exp(-D.z*6.);
- ash+=vec3(.22,.26,.38)*flash*(.17+.75*D.z);
+ if(D.y<0.)ash=mix(vec3(.31,.21,.17),vec3(.176,.092,.066),smoothstep(.08,.56,D.z));
+ if(D.y< -2.)ash=vec3(.52,.55,.67);
+ ash+=vec3(1.24,.483,.169)*intensity*exp(-D.z*7.);
+ ash+=vec3(.136,.15,.28)*flash*(.17+.64*D.z);
  gl_FragColor=vec4(ash*lit,opacity);
  #include <colorspace_fragment>
  }`})
@@ -92,8 +96,9 @@ function clouds(app,u){
    seeds.forEach(([x,z,y,height,size,delay,dx,dz,i],j)=>{
      const a=(t*(.109+.012*i)+delay)%1
      let radius=(4.2+19*a)*size
-     pos.set([x+wind*a*a*height*.52+radius*.34*dx+size*sin(a*10+t),y+a*height,z+dz*radius*.27],j*3)
-     data.set([radius*(1+.28*dz),(i?-1:1)*(1+delay),a,.72*smooth(a,1,.62)],j*4)
+     const steam=i===3||i===6
+     pos.set([x+wind*a*(steam?.20:.87+.27*a)*height*.49+radius*.29*dx+size*sin(a*10+t),y+a*height,z+dz*radius*.27],j*3)
+     data.set([radius*(1+.28*dz),steam?-2.1-delay:(i?-1:1)*(1+delay),a,(i?.86:.66)*smooth(a,1,.69)],j*4)
    })
    geo.attributes.position.needsUpdate=geo.attributes.profile.needsUpdate=true
  }
@@ -118,7 +123,7 @@ function sparks(app,u){
  fragmentShader:`varying vec2 H;
  void main(){
  float falloff=max(0.,1.-2.*length(gl_PointCoord-.5));
- gl_FragColor=vec4(1.,.48,.093,falloff*falloff*H.y);
+ gl_FragColor=vec4(1.,.69,.37,falloff*falloff*H.y);
  }`}))
  glow.frustumCulled=false;glow.renderOrder=3;scene.add(glow)
  return (t,intensity,burst)=>{
@@ -128,12 +133,12 @@ function sparks(app,u){
      let pulse=.64+.35*cos(launch*3.43+i*1.39)+.19*cos(launch*5.1+i*2.1)
      let extra=smooth(launch-burst,1.08,.2)*smooth(launch-burst,0,.05)
      let vy=v0*(17+10*pulse+extra*12)*Math.sqrt(f*intensity)
-     let X=x+dx*(a*8+1.7)*f,Y=y+vy*a-10*a*a,Z=z+dz*a*8*f
+     let X=x+dx*(a*5.55+.98)*f,Y=y+vy*a-10*a*a,Z=z+dz*a*8*f
      let size=(.071+.114*delay)*f*(Y<1?0:1)
      obj.position.set(X,Y,Z);obj.scale.set(size,size*1.8,size);obj.rotation.set(dz*a,.1,-dx*.71)
      obj.updateMatrix();cinders.setMatrixAt(j,obj.matrix)
      heat.setRGB(1.11,.92-.27*a,.49-.16*a);cinders.setColorAt(j,heat)
-     p.set([X,Y,Z],j*3);d.set([size*(j%9?13:46),(.33-a*.06)*intensity],j*2)
+     p.set([X,Y,Z],j*3);d.set([size*(j%9?10:35),(.29-a*.056+max(0,1.01-a*2.2))*intensity],j*2)
    })
    cinders.instanceMatrix.needsUpdate=cinders.instanceColor.needsUpdate=true
    glows.attributes.position.needsUpdate=glows.attributes.heat.needsUpdate=true
@@ -176,9 +181,64 @@ function helicopter(app){
  return {root,rotor,tail}
 }
 
+// Annular spray follows the lower rescue aircraft. Droplets advect outwards
+// from the base of the rotor disk, leaving an expanding ring on the water.
+function rescue(app,u,choppers,ships){
+ const {scene,r}=app
+ for(const ship of ships){
+   const {box,add,ellipsoid,shape}=builder()
+   box(0,3.41,4.67,.32,.32,.26,0x39404a)
+   box(0,2.73,4.82,.04,1.49,.04,0x13151c)
+   add(new T.TorusGeometry(.154,.046,5,13,PI*1.61),0xf8a530,.04,1.97,4.82,0,0,1.75)
+   for(let a of [-1,1]){
+     box(1.62*a,1.32,4.6,.45,.22,.48,0x4b545b)
+     box(1.62*a,1.93,3.9,.08,1.83,.11,0x692221,-.81)
+     box(1.62*a,2.73,4.6,.08,1.72,.12,0x862b22)
+     ellipsoid(a*2.05,1.23,5,.12,.34,.29,0x1c1b24)
+   }
+   shape(ship,'A-frame winch · braces, sheave and sling')
+ }
+ const beam=mesh(choppers[1].root,new T.ConeGeometry(5.5,47,16,1,true),new T.ShaderMaterial({
+   vertexShader:`varying vec2 q;void main(){q=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+   fragmentShader:`varying vec2 q;void main(){gl_FragColor=vec4(.66,.84,.98,.096*q.y);}`,
+   side:T.DoubleSide,depthWrite:false,transparent:true,blending:T.AdditiveBlending
+ }),-2,-23,0)
+ beam.rotation.z=-.05;beam.name='Searchlight beam'
+ const n=515,p=new Float32Array(n*3),d=new Float32Array(n*3),g=new T.BufferGeometry()
+ const seeds=Array.from({length:n},()=>[r(),r(0,tau),r(.57,1.31),r(.3,1.32)])
+ g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('detail',new T.BufferAttribute(d,3))
+ const m=new T.ShaderMaterial({uniforms:u,transparent:true,depthWrite:false,
+   vertexShader:`uniform float screen;attribute vec3 detail;varying vec3 D;
+   void main(){D=detail;vec4 p=viewMatrix*vec4(position,1.);gl_PointSize=detail.x*screen/-p.z;gl_Position=projectionMatrix*p;}`,
+   fragmentShader:`varying vec3 D;void main(){
+   vec2 uv=gl_PointCoord-.5;
+   float a=max(0.,1.-length(uv)*2.);
+   gl_FragColor=vec4(mix(vec3(.69,.73,.83),vec3(.94,.95,.97),D.z),D.y*a*a);}`})
+ const mist=new T.Points(g,m);mist.name='Rotor wash · rising spray';mist.renderOrder=5;mist.frustumCulled=false;scene.add(mist)
+ const ash=new T.InstancedMesh(new T.IcosahedronGeometry(1),new T.MeshBasicMaterial(),n)
+ const helper=new T.Object3D(),ember=new T.Color()
+ ash.name='Drifting ash and cooling cinders';ash.frustumCulled=false;scene.add(ash)
+ seeds.forEach(([a,b,c,e],i)=>ash.setColorAt(i,ember.setHex(i%5===0?0xf49a67:i%3===0?0x32252e:0x9b8785)))
+ return (t,wind)=>{
+   const root=choppers[0].root.position
+   mist.visible=!scene.overrideMaterial
+   seeds.forEach(([phase,angle,width,power],i)=>{
+     let a=(phase+t*.84)%1,angleAt=angle+t*.18,radius=1.8+7*a*width
+     const height=i<173?1.16:.63
+     p.set([root.x+radius*cos(angleAt)+2*a,.28+height*power*sin(PI*a),root.z+radius*sin(angleAt)],i*3)
+     d.set([i<173?2.63*width:.136*width, (i<173?.42:.88)*sin(PI*a),a],i*3)
+     let size=(i%9===0?.109:.041)*width
+     const distance=power*64
+     helper.position.set(57*sin(angle+t*wind*.098),((phase+1-t*.031*width)%1+1)%1*57,distance-15)
+     helper.rotation.set(t*power,angle,t*width);helper.scale.set(size,size*2.18,size*.48)
+     helper.updateMatrix();ash.setMatrixAt(i,helper.matrix)
+   })
+   ash.instanceMatrix.needsUpdate=g.attributes.position.needsUpdate=g.attributes.detail.needsUpdate=true
+ }
+}
 export default function mount(api){
  const app=study(api,50,721,870),{scene,camera,renderer,r,button,range,el,on,pointer}=app,{canvas,play}=api
- camera.position.set(0,5.82,91);camera.rotation.x=.132;camera.near=.22
+ camera.position.set(0,5.82,91);camera.rotation.x=.163;camera.near=.22
  const u={...field(app),screen:{value:1000},flash:{value:0},shock:{value:0},intensity:{value:1}}
  const ambient=new T.HemisphereLight(0xc2dbff,0x666177,1.08),fire=new T.DirectionalLight(0xffa370,1.23)
  fire.position.set(-5,11,-18);scene.add(ambient,fire)
@@ -186,6 +246,15 @@ export default function mount(api){
  const steam=clouds(app,u),launch=sparks(app,u),electric=bolt(app),draw=tide(app,u,true)
  const ships=[vessel(app,false),vessel(app,false),vessel(app,false)]
  const choppers=[helicopter(app),helicopter(app)]
+ const rescueAir=rescue(app,u,choppers,ships)
+ // The central vent reflects along a widening path of tilted wavelets.
+ const sea=scene.getObjectByName('Water · projected reflection').material
+ sea.fragmentShader=sea.fragmentShader.replace('gl_FragColor=vec4(c,1.);',`
+ float ember=exp(-abs(P.x+2.+y*3.)*.109);
+ float facets=pow(smoothstep(-.151,.31,amp+z*.13),2.);
+ c+=vec3(1.,.59,.32)*ember*(.08+facets*.58);
+ c+=vec3(.28,.16,.12)*exp(-abs(P.z-18.)*.088)*exp(-abs(P.x)*.024);
+ gl_FragColor=vec4(c,1.);`)
  let time=0,wind=.82,pressure=1,burst=-8,light=-5,location=0
  function strike(x=0){light=time;location=x;play('volcanofx',.87)}
  const lightning=button('Lightning',()=>strike(r(-.14,.14)));lightning.dataset.play=''
@@ -206,15 +275,15 @@ export default function mount(api){
    ships.forEach((s,i)=>{
      s.scale.setScalar([.57,.49,.36][i])
      s.position.set([-26+sin(t*.19)*3,38+sin(t*.13)*7,53+cos(t*.12)*8][i],.24*sin(t*2+i),[44+3*cos(.18*t),22+4*sin(.14*t),1][i])
-     s.rotation.set(.07*sin(t*1.29+i),[-.48+.24*sin(t*.33),-1.13,.79][i],.09*sin(t*2.4+i))
+     s.rotation.set(.09*sin(t*1.29+i),[-.63+.86*sin(t*.41),-1.13,.79][i],.15*sin(t*2.4+i))
    })
    choppers.forEach(({root,rotor,tail},i)=>{
       const a=t*.115+i*2.87
-      root.position.set(25*cos(a+.71),i?15+6*sin(a):2.3+1.4*sin(a),39+13*sin(a+.43))
-      root.scale.setScalar(i?.36:.93);root.rotation.set(.09*cos(t),Math.atan2(cos(a+.43)*.41,sin(a+.71)),.06*sin(t*.81))
+      root.position.set(i?-38*cos(a):27*cos(a+.71),i?17+3*sin(a):1.95+.53*sin(a),i?29+8*sin(a):40+11*sin(a+.43))
+      root.scale.setScalar(i?.4:.94);root.rotation.set(.09*cos(t),Math.atan2(cos(a+.43)*.41,sin(a+.71)),.06*sin(t*.81))
       rotor.rotation.y=34*t;tail.rotation.z=43*t
    })
-   draw()
+   rescueAir(t,wind);draw()
  }
  return {...app,preset,update}
 }

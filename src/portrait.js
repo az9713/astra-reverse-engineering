@@ -18,7 +18,7 @@ const params=[
 ]
 export default function mount({canvas,ui,assets,play}){
   const renderer=new T.WebGLRenderer({canvas,antialias:false,preserveDrawingBuffer:true})
-  renderer.setPixelRatio(min(devicePixelRatio,1.5))
+  renderer.setPixelRatio(min(max(devicePixelRatio,1.45),1.65))
   renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
   renderer.toneMapping=T.ACESFilmicToneMapping
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(11,1.51,.02,12)
@@ -109,6 +109,38 @@ export default function mount({canvas,ui,assets,play}){
   const curve=new T.Shape()
   curve.moveTo(4,ground);curve.lineTo(-.92,ground);curve.quadraticCurveTo(-1.59,ground,-1.59,.67);curve.lineTo(-1.59,4.1);curve.lineTo(-1.6,4.1);curve.lineTo(-1.6,-.027);curve.lineTo(4,-.027);curve.closePath()
   const sweep=mesh(rig,'Studio cyclorama',new T.ExtrudeGeometry(curve,{depth:7,bevelEnabled:false}),mat(0x535450),[3.5,0,0]);sweep.rotation.y=-PI/2
+  // Mottled muslin on the curved studio sweep. The studio lamp determines the
+  // position of the pool and the direction of the contact shadow under the sitter.
+  const lightAnchor={value:new T.Vector3()}
+  sweep.material.onBeforeCompile=s=>{
+    s.uniforms.lightAnchor=lightAnchor
+    s.vertexShader='varying vec3 backdrop;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+     #include <begin_vertex>
+     backdrop=(modelMatrix*vec4(position,1.)).xyz;`)
+    s.fragmentShader=`
+      varying vec3 backdrop;
+      uniform vec3 lightAnchor;
+      float dye(vec2 c){vec3 t=fract(c.xyx*vec3(.1031,.11369,.13787)); t+=dot(t,t.yzx+19.19); return fract((t.x+t.y)*t.z);}
+      float cloth(vec2 p){
+        vec2 a=floor(p),b=fract(p);b=b*b*(3.-2.*b);
+        return mix(mix(dye(a),dye(a+vec2(1,0)),b.x),mix(dye(a+vec2(0,1)),dye(a+1.),b.x),b.y);
+      }
+    `+s.fragmentShader.replace('#include <opaque_fragment>',`
+      vec2 uvb=vec2(backdrop.x,backdrop.y-backdrop.z);
+      float n=.45*cloth(uvb*3.)+.32*cloth(uvb*9.)+.16*cloth(uvb*24.)+.07*cloth(uvb*120.);
+      float floorFade=1.-smoothstep(.0,.18,backdrop.y);
+      vec2 b=backdrop.xz;
+      float light=exp(-.38*dot(backdrop-vec3(.08,.76,-.22),backdrop-vec3(.08,.76,-.22)));
+      float occ=.70*exp(-13.*dot(b,b))+.38*exp(-18.*dot(b-vec2(0,1.54),b-vec2(0,1.54)));
+      vec2 foot=b-vec2(-.12,.39);
+      occ+=.74*exp(-68.*dot(foot,foot));
+      vec2 shadow=b+lightAnchor.xz*.31;
+      occ+=.44*exp(-5.*dot(shadow,shadow));
+      occ+=.53*exp(-18.*dot(b-lightAnchor.xz,b-lightAnchor.xz));
+      vec3 base=vec3(.048,.046,.044)*(.53+.99*light);
+      outgoingLight=(base+light*vec3(.049,.039,.017)*n)*(.65+.82*n)*(1.-min(.92,occ)*floorFade);
+      #include <opaque_fragment>`)
+  }
   const stool=group(rig)
   beam(stool,'Stool seat',wood,[0,.471,0],[0,.526,0],.185)
   beam(stool,'Seat support',metal,[0,.04,0],[0,.472,0],.024)
@@ -213,7 +245,7 @@ export default function mount({canvas,ui,assets,play}){
       `+shader.fragmentShader.replace('#include <map_fragment>',`
       #include <map_fragment>
       vec2 p=loc.xy;
-      vec2 e=p-vec2(sign(p.x)*.175,.291);
+      vec2 e=p-vec2(sign(p.x)*.175+.023,.291);
       float face=smoothstep(.355,.47,loc.z);
       float mask=face*(1.-smoothstep(.29,.355,abs(p.x)))*smoothstep(.05,.092,length(e*vec2(.61,1.3)));
       float bridge=exp(-pow(abs(p.y-.178)*10.,2.));
@@ -253,11 +285,11 @@ export default function mount({canvas,ui,assets,play}){
       uniform float catchIntensity;
       float fiber(float a){return fract(sin(a*27.79)*1728.22);}
       `+shader.fragmentShader.replace('#include <map_fragment>',`
-        vec2 e=globePoint.xy-vec2(sign(globePoint.x)*.175,.291);
+        vec2 e=globePoint.xy-vec2(sign(globePoint.x)*.175+.023,.291);
         float r=length(e), angle=atan(e.y,e.x);
         float stria=.76+.29*fiber(floor(angle*42.))+.18*sin(167.*angle+260.*r);
         float edge=smoothstep(.025,.033,r);
-        vec3 iris=mix(vec3(.003,.002,.002),vec3(.115,.049,.015)*stria,smoothstep(.014,.016,r)*(1.-edge));
+        vec3 iris=mix(vec3(.003,.002,.002),vec3(.134,.064,.021)*stria,smoothstep(.014,.016,r)*(1.-edge));
         float lidShade=mix(.34,1.,smoothstep(.0,.48,1.-vEyeUv.y))*mix(.75,1.,smoothstep(.0,.16,vEyeUv.y));
         vec3 sclera=mix(vec3(.69,.64,.62),vec3(.39,.247,.213),smoothstep(.039,.082,abs(e.x)));
         diffuseColor.rgb=mix(iris,sclera,smoothstep(.031,.033,r))*lidShade;
@@ -298,12 +330,12 @@ export default function mount({canvas,ui,assets,play}){
       const pts=[],indices=[]
       for(let i=0;i<79;i++){
         const u=.07+.91*i/79+.005*sin(i*35.)
-        const p=eye(u,1),size=(.007+.016*u+.005*sin(i*3.86))*min(1,4*u)
+        const p=eye(u,1),size=(.009+.022*u+.006*sin(i*3.86))*min(1,4*u)
         const start=pts.length/3
         for(let j=0;j<=6;j++){
           const t=j/6
           const q=p.clone().add(V(side*(u-.32+.18*sin(i*71.))*size*t,t*t*size*.83,size*t*(1.85-t)))
-          const w=.00079*(1-t)
+          const w=.00111*(1-t)
           pts.push(q.x-w,q.y,q.z,q.x+w,q.y,q.z)
           const k=start+j*2
           if(j)indices.push(k-2,k-1,k,k,k-1,k+1)
@@ -340,7 +372,7 @@ export default function mount({canvas,ui,assets,play}){
     yoke.position.copy(p).addScaledVector(dir,.246)
     yoke.rotation.y=a+PI
     const top=yoke.position.y-.16
-    stand.position.set(yoke.position.x,0,yoke.position.z)
+    stand.position.set(yoke.position.x,0,yoke.position.z);lightAnchor.value.copy(stand.position)
     // Telescope the stand when the head is lowered below its nominal height.
     const base=min(1,top/1.12)
     stand.scale.y=base
@@ -401,14 +433,14 @@ export default function mount({canvas,ui,assets,play}){
   function shoot(i,x,y,w,h){
     camera.aspect=w/h
     if(i===2){
-      camera.fov=42;camera.position.set(3.12,1.83,1.56);camera.lookAt(0,1.034,.356)
+      camera.fov=40;camera.position.set(4.08,1.75,1.02);camera.lookAt(0,1.15,.49)
     }else if(i===1){
-      camera.fov=8.22;camera.position.set(-.006,1.229,1.61);camera.lookAt(-.006,1.215,.07)
+      camera.fov=7.95;camera.position.set(-.006,1.229,1.61);camera.lookAt(-.006,1.215,.07)
     }else{
       camera.fov=2.67;camera.position.set(-.014,1.24,1.35);camera.lookAt(.001,1.231,.102)
     }
     camera.updateProjectionMatrix()
-    rig.visible=i===2;renderer.toneMappingExposure=i===2?1.04:pow(2,c.exp)*.806
+    rig.visible=i===2;renderer.toneMappingExposure=i===2?1.04:pow(2,c.exp)*.754
     renderer.setViewport(x,y,w,h);renderer.setScissor(x,y,w,h);renderer.render(scene,camera)
   }
   function render(){

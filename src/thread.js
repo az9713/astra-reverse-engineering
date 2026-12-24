@@ -8,12 +8,12 @@ export default function mount({canvas,ui,play}){
  const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
  const scene=new T.Scene(),camera=new T.PerspectiveCamera(33,16/9,.1,100)
  scene.background=new T.Color(0xb4d8dc)
- renderer.setPixelRatio(min(1.35,devicePixelRatio))
+ renderer.setPixelRatio(min(1.55,max(devicePixelRatio,1.22)))
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFShadowMap
- const lamp=new T.DirectionalLight(0xfff5e6,2.52);lamp.position.set(-5,13,8)
+ const lamp=new T.DirectionalLight(0xfff3e3,2.21);lamp.position.set(-5,13,8)
  Object.assign(lamp.shadow.camera,{left:-11,right:11,top:10,bottom:-10,near:1,far:38})
  lamp.castShadow=true;lamp.shadow.mapSize.set(1536,1536);lamp.shadow.normalBias=.018;lamp.shadow.bias=-.0002
- scene.add(lamp,new T.HemisphereLight(0xfffaff,0xe4effe,1.69))
+ scene.add(lamp,new T.HemisphereLight(0xfffaff,0xe4effe,1.27))
  let seed=135
  function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
  const materials=new Map(),geometries=new Map()
@@ -30,10 +30,10 @@ export default function mount({canvas,ui,play}){
  // A raised crossing slides under the crown of the row above.
  function knit(low=false){
    const pts=[[-.5,-.5,-.05],[-.13,-.46,.18],[-.17,-.11,.17],[-.32,.42,-.06],[-.23,.68,-.2],[0,.74,-.19],[.23,.68,-.2],[.32,.42,-.06],[.17,-.11,.17],[.13,-.46,.18],[.5,-.5,-.05]]
-   const g=new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>V(...v))),low?9:16,low?.263:.235,low?5:7)
+   const g=new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>V(...v))),low?9:16,low?.207:.202,low?5:7)
    const color=[]
    for(let i=0;i<g.attributes.position.count;i++){
-     const s=.69+g.attributes.position.getZ(i)*.85+.04*sin(i*3.1)
+     const s=.68+g.attributes.position.getZ(i)*1.34+.075*sin(i*3.1)
      color.push(s,s,s)
    }
    g.setAttribute('color',new T.Float32BufferAttribute(color,3))
@@ -45,12 +45,15 @@ export default function mount({canvas,ui,play}){
  wool.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
    float ply = 6.283185 * (vUv.x * 2.5 + vUv.y * 3.0);
    float nap = fract(sin(dot(vUv,vec2(12.9898,78.233)))*43758.5453);
-   diffuseColor.rgb *= 1.02 + .105 * sin(ply) + .13 * nap;
+   float swale=pow(.5+.5*sin(ply+nap*.24),3.);
+   float wisps=sin(ply*6.+nap*1.65);
+   diffuseColor.rgb *= .85 + .27*swale + .32*nap + .10*wisps;
+   diffuseColor.rgb += vec3(.047,.043,.035)*pow(nap,6.0);
  `)}
  const fixed=[],ground=[],loose=[]
  function stitch(list,c,x,y,z,yaw,pitch,w,h,d=w){
    let mat=new T.Matrix4().compose(V(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(pitch,yaw,0,'YXZ')),V(w,h,d))
-   list.push({mat,color:new T.Color(c).multiplyScalar(.94+.12*rand()),pos:V(x,y,z)})
+   list.push({mat,color:new T.Color(c).multiplyScalar(.82+.31*rand()),pos:V(x,y,z)})
  }
  function batch(list,parent=scene,g=knitGeo){
    let m=new T.InstancedMesh(g,wool,list.length);list.forEach(({mat,color},i)=>{m.setMatrixAt(i,mat);m.setColorAt(i,color)})
@@ -102,14 +105,14 @@ export default function mount({canvas,ui,play}){
      stitch(live?loose:fixed,c,x+d*ex,.22+row*.15,z+d*ez,angle,0,.155,.151)
    }
  }
- fence(-6.35,4.51,5,-.2,true);fence(-8,-1.52,4,.97);fence(-8,-1.52,4,.18)
+ fence(-6.35,5.68,5,-.21,true);fence(-8,-1.52,4,.97);fence(-8,-1.52,4,.18)
  const fenceCount=loose.length,fenceMesh=batch([...loose].reverse())
  let heroCore,heroDoor,roofGroup,heroWall,heroRoof,blades,heroGroup
  const chimneys=[]
  function house(x,z,r,wall,roof,trim,hero=false,mill=false){
    const H=mill?3.45:1.65,top=mill?1:1.35,root=group(scene,x,0,z)
    const body=group(root),hat=group(root,0,H,0),n=Math.round(TAU*r/.182),rows=Math.round(H/.178)
-   const inner=stick(body,wall,0,H/2,0,r-.07,H,(mill?r-.24:r)-.072),wallList=[],roofList=[]
+   const inner=stick(body,new T.Color(wall).multiplyScalar(.32).getHex(),0,H/2,0,r-.11,H,(mill?r-.24:r)-.114),wallList=[],roofList=[]
    for(let j=0;j<rows;j++){
      let R=r-(mill?.24*j/rows:0)
      for(let i=0;i<n;i++){
@@ -121,7 +124,7 @@ export default function mount({canvas,ui,play}){
      }
    }
    let eave=r+(mill?.01:.18),peak=eave*(mill?.25:.52)
-   stick(hat,roof,0,top/2,0,eave-.08,top,peak-.08)
+   stick(hat,new T.Color(roof).multiplyScalar(.23).getHex(),0,top/2,0,eave-.125,top,peak-.10)
    for(let j=0;j<8;j++){
      let R=eave-(eave-peak)*j/8,cols=Math.round(TAU*R/.185)
      for(let i=0;i<cols;i++){
@@ -280,8 +283,8 @@ export default function mount({canvas,ui,play}){
    piece.position.set(hx+1.32*cos(a),.184,hz+1.26*sin(a));piece.rotation.y=i*3
    scrap.push(piece)
  }
- const eyes=[V(0,3.72,11.86),V(-10.07,3.47,11.44),V(-3.84,1.74,7.42),V(-4.2,11.85,17.4)]
- const targets=[V(-.09,.94,-.5),V(-7.48,.92,.76),V(-3.77,1.33,0),V(0,.68,0)]
+ const eyes=[V(.27,4.06,12.1),V(-10.07,3.47,11.44),V(-3.84,1.74,7.42),V(-4.2,11.85,17.4)]
+ const targets=[V(-.015,.68,-.56),V(-7.48,.92,.76),V(-3.77,1.33,0),V(0,.68,0)]
  let amount=0,mode=0,auto=false,lastFoley=-1,lastStep=-1,drag=null
  ui.innerHTML='<button data-v="0">Street</button><button data-v="1">Fence</button><button data-v="2">Cottage</button><button data-v="3">Village</button><label>Pull yarn <input type=range min=0 max='+total+' step=1 value=0></label><button data-auto>Auto pull</button><button data-clear>Restitch</button><output></output>'
  const buttons=Array.from(ui.querySelectorAll('[data-v]')),slider=ui.querySelector('input'),toggle=ui.querySelector('[data-auto]'),out=ui.querySelector('output')
@@ -295,7 +298,7 @@ export default function mount({canvas,ui,play}){
    out.textContent=(amount===total?'Undone':amount<fenceCount?'Fence':amount<fenceCount+wallN?'Walls':'Roof')+' · '+amount+' / '+total
  }
  function autoplay(on){auto=on;toggle.textContent=auto?'Stop pull':'Auto pull';toggle.classList.toggle('active',auto)}
- function preset(i){autoplay(false);changeView(i);stepTo(i?Math.floor(total*.826):0,false)}
+ function preset(i){autoplay(false);changeView(i);stepTo(i?Math.floor(total*.783):0,false)}
  buttons.forEach((b,i)=>b.onclick=()=>changeView(i))
  slider.oninput=()=>{autoplay(false);stepTo(+slider.value)}
  toggle.onclick=()=>{if(amount===total)stepTo(0,false);if(!auto)changeView(1);autoplay(!auto)}
@@ -332,7 +335,7 @@ export default function mount({canvas,ui,play}){
    }
    // Link each active stitch to the loose end at the table's edge.
    const pulled=ease(amount/total)
-   const tip=V(-10.58-.47*pulled,-.208,2.10+.39*pulled)
+   const tip=V(-10.58-3.57*pulled,-.208,2.10+.39*pulled)
    grip.position.copy(tip)
    const arm=anchor.clone().lerp(V(-7.9,.25,3.14),.35);arm.y=max(.47,anchor.y+.31)
    const curve=new T.CatmullRomCurve3([

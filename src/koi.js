@@ -50,7 +50,7 @@ function surface(nu,nv,fn){
 export default function mount({canvas,ui}){
   const scene=new T.Scene(),camera=new T.PerspectiveCamera(22,16/9,.1,140)
   const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true})
-  renderer.setPixelRatio(min(devicePixelRatio,1.5))
+  renderer.setPixelRatio(min(max(devicePixelRatio,1.36),1.65))
   scene.background=new T.Color(0x182225)
   const cut={value:0},clock={value:0},batches=new Map()
   function add(g,m,parent=scene,name=''){
@@ -82,7 +82,7 @@ export default function mount({canvas,ui}){
           float d=abs(planeX-cut);
           float edge=pow(1.-abs(dot(normalize(vViewPosition),normal)),2.);
           outgoingLight+=vec3(.48,1.9,3.4)*exp(-d*12.)+vec3(.35,.58,.82)*exp(-d*3.5);
-          ${kind==='shell'?'diffuseColor.a+=.43*edge+.18*exp(-d*9.); outgoingLight=vec3(.26,.46,.58)+edge*vec3(.5,.6,.7);':'outgoingLight+=edge*vec3(.038,.062,.078);'}
+          ${kind==='shell'?'diffuseColor.a+=.39*edge+.14*exp(-d*9.); outgoingLight=vec3(.26,.46,.58)+edge*vec3(.5,.6,.7);':'outgoingLight+=edge*vec3(.038,.062,.078);'}
           #include <opaque_fragment>
         `)
     }
@@ -93,6 +93,7 @@ export default function mount({canvas,ui}){
   const shell=tissue('Soft tissue','shell',0xa6deeb,{transparent:true,opacity:.29,depthWrite:false})
   const bones=tissue('Axial skeleton','bone',0xfff1cc,{emissive:0x8c9386})
   const thin=tissue('Spines and rays','bone',0xfff8dd,{emissive:0x697260})
+  const translucent=tissue('Fin membrane','shell',0xadcfde,{transparent:true,opacity:.076,depthWrite:false,side:T.DoubleSide})
   const veil=tissue('Fins','skin',0xfff4db,{transparent:true,opacity:.78,depthWrite:false,side:T.DoubleSide})
   const finRay=tissue('Fin supports','skin',0xe2c9ad,{emissive:0x171313})
   const ivory=tissue('Barbels','skin',0xffd294)
@@ -155,18 +156,18 @@ export default function mount({canvas,ui}){
   }
   function fin(n,edge){
     const membrane=surface(16,n*2,(u,v)=>[edge(u,v)])
-    batch(membrane,veil)
+    batch(membrane.clone(),translucent);batch(membrane,veil)
     for(let i=0;i<=n;i++){
       const ray=u=>edge(u,i/n)
-      rod(finRay,[ray(0),ray(.4),ray(.76),ray(1)],.012,.004)
-      rod(thin,[ray(0),ray(.4),ray(.75)],.016,.008)
+      rod(finRay,[ray(0),ray(.4),ray(.76),ray(1)],.009,.004)
+      rod(thin,[ray(0),ray(.4),ray(.75)],.014,.006)
       for(let f of [-1,1])rod(thin,[ray(.74),edge(.9,(i+f*.167)/n),edge(1,(i+f*.25)/n)],.008,.0025,4)
     }
   }
   // The caudal fin curves into two tapering lobes.
   fin(20,(u,v)=>{
-    const a=2*v-1,l=.95+1.16*pow(abs(a),1.84)
-    return V(-2.55-l*u,-.09+a*(.235+1.31*u),.102*sin(u*PI)*cos(PI*v))
+    const a=2*v-1,l=1.08+.82*pow(abs(a),1.67)
+    return V(-2.55-l*u,-.09+a*(.235+1.17*u),.102*sin(u*PI)*cos(PI*v))
   })
   fin(19,(u,v)=>{
     let x=lerp(-.97,1.66,v)
@@ -201,9 +202,9 @@ export default function mount({canvas,ui}){
     oval(bones,[x,y,0],[.079,size,size])
     let h=.65*r
     rod(thin,[[x,y,0],[x-.048,y+.22*h,0],[x-.135,y+h,0]],.023,.006)
-    if(i<=14){
+    if(i<=14 && i%2===0){
       rod(thin,[[x,y,0],[x-.065,y-.47*r,0],[x-.128,y-r,0]],.02,.005)
-    }else if(i<=37){
+    }else if(i>14 && i<=37){
       for(let s of [-1,1]){
         const arc=Array.from({length:9},(_,j)=>{
           let a=lerp(.97,-1.34,j/8)
@@ -273,7 +274,7 @@ export default function mount({canvas,ui}){
     transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,
     vertexShader:`varying vec2 xy;void main(){xy=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`varying vec2 xy;void main(){float r=length(xy);
-      float glow=.018+.29*pow(r,17.)+.12*pow(r,5.);
+      float glow=.012+.19*pow(r,17.)+.055*pow(r,5.);
       gl_FragColor=vec4(.38,.68,1.,glow);}`})
   let disk=add(new T.CircleGeometry(2.41,160),glass,rig,'Scan plane')
   disk.rotation.y=PI/2;disk.renderOrder=6
@@ -282,10 +283,10 @@ export default function mount({canvas,ui}){
     transparent:true,depthWrite:false,depthTest:false,blending:T.AdditiveBlending,
     vertexShader:`varying vec2 st;void main(){st=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
     fragmentShader:`varying vec2 st;void main(){float r=dot(st,st);
-      gl_FragColor=vec4(.42,.69,1.,.61*exp(-5.*r));}`
+      gl_FragColor=vec4(.54,.79,1.,.51*exp(-5.*r));}`
   }),rig,'Beam scattering')
   haze.renderOrder=8
-  const lamp=new T.PointLight(0x8cdaff,4.4,2.65);lamp.position.set(0,.282,1.35);rig.add(lamp)
+  const lamp=new T.PointLight(0xbdeaff,3.05,2.65);lamp.position.set(0,.282,1.35);rig.add(lamp)
   const light=(c,b,p)=>{let l=new T.DirectionalLight(c,b);l.position.set(...p);scene.add(l)}
   light(0xffeee3,2.24,[3,5,3]);light(0xafdafe,1.86,[-1,2,-3])
   scene.add(new T.HemisphereLight(0xf0fbff,0xb7a69b,1.35))
@@ -296,13 +297,20 @@ export default function mount({canvas,ui}){
       float d=length((p-vec2(.4,-.4))/vec2(3.23,.87));
       float scan=length((p-vec2(cut-.2,.0))/vec2(.637,2.034));
       float sh=exp(-d*d*1.26)*.97;
-      float l=exp(-scan*scan)*.227;
+      float l=exp(-scan*scan)*.177;
+      float rimlight=length((p-vec2(cut-.13,-.12))/vec2(.55,2.27));
+      l+=.12*exp(-abs(rimlight-1.)*8.);
+      float poolX=clamp((p.x+2.8)/6.28,0.,1.);
+      float thickness=.18+.91*pow(sin(poolX*3.14159),.49)*smoothstep(0.,.72,poolX);
+      float under=1.-smoothstep(thickness*.62,thickness+.27,abs(p.y-.46-.11*p.x));
+      float caustic=sin(24.*p.x+3.*sin(p.y*2.)+sin(p.x*16.)*.35);
+      l+=under*(.13+.05*caustic+.29*exp(-32.*abs(p.y-.39-.11*p.x)))*smoothstep(.0,.3,cut-p.x)*smoothstep(.02,.08,poolX)*(1.-smoothstep(.91,1.,poolX));
       vec2 ref=(p-vec2(.6,.47))/vec2(3.25,1.36);
       float lit=(1.-smoothstep(.2,1.1,length(ref)))*smoothstep(-.04,.06,cut-p.x);
-      l+=lit*(.18+.064*sin(p.x*23.-2.*p.y+sin(p.x*9.)*.6+5.*sin(p.y)));
+      l+=lit*(.096+.034*sin(p.x*23.-2.*p.y+sin(p.x*9.)*.6+5.*sin(p.y)));
       vec3 base=vec3(.092,.132,.142)+vec3(.041,.056,.049)*exp(-length(p)*.11);
       base=mix(base,vec3(.094,.133,.145),smoothstep(5.,18.,length(p)));
-      gl_FragColor=vec4(base*(1.-sh)+l*vec3(.72,.89,1.),1.);}`}),scene,'Studio')
+      gl_FragColor=vec4(base*(1.-sh)+l*vec3(.87,.94,.96),1.);}`}),scene,'Studio')
   floor.rotation.x=-PI/2;floor.position.y=-2.855
   ui.innerHTML='<button data-auto class="active">Auto scan</button><label>Scan <input aria-label="Scan" type="range" min="0" max="1000" value="556"></label><button data-p="0">Skin</button><button data-p="1">X-ray</button><label>View <input aria-label="View" type="range" min="-65" max="65" value="-18"></label>'
   const autoBtn=ui.querySelector('button'),[slide,angle]=ui.querySelectorAll('input')
@@ -344,7 +352,7 @@ export default function mount({canvas,ui}){
       haze.scale.set(1.38*w+.51,4*r,1)
       renderer.render(scene,camera)
     },
-    preset(i){angle.value=i?-23:-18;view();set(i?1:.558);phase=i?1:.537;motion=0},
+    preset(i){angle.value=i?-28:-21;view();set(i?1:.558);phase=i?1:.537;motion=0},
     dispose(){
       canvas.removeEventListener('pointerdown',down);canvas.removeEventListener('pointermove',move);canvas.removeEventListener('lostpointercapture',up)
       scene.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});renderer.dispose()

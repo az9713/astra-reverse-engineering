@@ -14,14 +14,14 @@ float focus(vec2 u){
  return pow(max(0.,1.-abs(a)*.74),6.);
 }
 vec3 depth(vec3 c){
- float f=1.-exp(-pow(D*.050,1.7));
+ float f=1.-exp(-pow(max(.001,D*.053),1.7));
  float sky=smoothstep(-.1,.55,normalize(P-cameraPosition).y);
- vec3 fog=mix(vec3(.016,.254,.373),vec3(.04,.73,.9),sky);
+ vec3 fog=mix(vec3(.009,.226,.31),vec3(.032,.68,.85),sky);
  vec3 dir=normalize(P-cameraPosition);
  float u=(dir.x+.37*dir.y)*6.+sin(time*.2)*.072;
  float beam=pow(n(vec2(u,time*.12)),5.)*(.57+.43*n(vec2(7.*u,time*.1)));
  beam+=.63*pow(max(0.,cos(u*2.93+sin(time*.21)*.36)),16.)+.46*pow(max(0.,cos(u*8.75+sin(time*.21)*1.08)),84.);
- return mix(c,fog,f)+vec3(.17,.48,.65)*beam*min(1.,D*.115)*(.38+sky);
+ return mix(c,fog,f)+vec3(.19,.56,.72)*beam*min(1.,D*.115)*(.38+sky);
 }
 `
 function material(uniforms,kind,school=0){
@@ -51,7 +51,7 @@ function material(uniforms,kind,school=0){
    vec3 c=C;
    ${kind==='ceiling'?`
      float w=fb(P.xz*vec2(.75,1.6)+time*.3);
-     c=vec3(.013,.18,.38)+w*w*vec3(.17,.94,1.26)+caustic*.29;
+     c=vec3(.013,.18,.32)+w*w*vec3(.07,.72,1.15)+caustic*.19;
    `:`
      float nd=max(0.,dot(normal,normalize(vec3(.3,.84,.53))));
      c*=vec3(.21,.31,.46)+vec3(.94,.86,.86)*nd;
@@ -61,7 +61,7 @@ function material(uniforms,kind,school=0){
        ${school===0?'c*=vec3(1.12,1.11,.41);':''}
      `:`
        float grain=texture2D(rng,P.xy*.34+P.z*.34).g;
-       c*=.19+.89*fb(p*7.)+grain*.33+.23*sin(fb(P.xy*2.+P.z)*19.)*smoothstep(.2,.7,P.y);
+       c*=.08+1.03*fb(p*7.)+grain*.32+.26*sin(fb(P.xy*2.+P.z)*19.)*smoothstep(.2,.7,P.y);
      `}
      c+=(c+.09)*caustic*1.05;
    `}
@@ -147,6 +147,38 @@ function reef(app,u){
     const d=r(4.35,14),x=channel(d)+r(.67,1.47)*(i%2?1:-1),y=.04*sin(d*5+x*.98)+.12*sin(d*.76+x)+.07
     shelf(x,y,-d,.24);colony(x,y,-d,r(.12,.42))
  }
+ // Sea fans grow from the face of the reef. Dichotomous growth creates
+ // tapering, non-planar branchlets with pale polyp tips.
+ const grow=(()=>{let z=1181;return ()=>((z=Math.imul(z,16807)>>>0)/4294967296)})()
+ function fan(x,y,z,size,base){
+   const tint=base.clone(),tip=tint.clone().lerp(new T.Color(0xffddb8),.47)
+   const yaw=(grow()-.5)*1.4,az=sin(yaw),ax=cos(yaw)
+   function fork(x,y,z,angle,len,width,n){
+     let a=angle+(grow()-.5)*.36,l=len*(.83+grow()*.28)
+     let dx=sin(a)*ax*l,dy=cos(a)*l,dz=az*sin(a)*l+l*(grow()-.5)*.56
+     bed.ring(5,3,(b,k)=>{
+       const t=k/2,rad=width*(1-t*(n?.32:.89))
+       bed.point(x+t*dx+rad*cos(b)*cos(a),y+t*dy-rad*cos(b)*sin(a),z+t*dz+rad*sin(b),!n&&k===2?tip:tint,(1.33-.11*n)*(.9+.15*k))
+     })
+     if(!n)return
+     for(let s of [-1,1])fork(x+dx,y+dy,z+dz,.81*a+s*(.22+grow()*.34),len*(.66+.23*grow()),width*.71,n-1)
+   }
+   for(let i=-1;i<=1;i++)fork(x,y,z,i*.54,size*.26,size*.035,4)
+ }
+ for(let j=0;j<anchors.length;j+=3){
+   const [x,y,z,a]=anchors[j]
+   if(z< -14 || a>2.85)continue
+   fan(x,y-.05,z+.045,.69+grow()*.88,palette[Math.floor(grow()*palette.length)])
+ }
+ // Five-armed sea stars sit flush against the rippled sand.
+ for(let [x,d,size,col] of [[.18,7.1,.23,0x652ab2],[.76,6.05,.26,0xfd5913],[-.9,8.3,.21,0x246bfa],[.46,10,.19,0xff9125]]){
+   const c=new T.Color(col)
+   bed.ring(60,6,(a,k)=>{
+    const rad=size*(.64+.36*cos(5*a))**1.52*k/5,px=x+rad*cos(a),q=d+rad*sin(a)
+    const y=.04*sin(q*5+px*.98)+.12*sin(q*.76+px)+smooth(abs(px-channel(q)),1,4)*.4
+    bed.point(px,y+.013+.047*(1-k/5),-q,c,.97+.35*cos(a*10))
+   })
+ }
  const m=mesh(scene,bed.toGeometry(),material(u,'bed'));m.name='Reef · staghorn, sponge, polyps, substrate'
  const roof=new T.PlaneGeometry(90,60);roof.rotateX(PI/2);roof.setAttribute('color',new T.Float32BufferAttribute(new Float32Array(12),3))
  mesh(scene,roof,material(u,'ceiling'),0,6.85,-24).name='Surface'
@@ -227,7 +259,7 @@ export default function mount(api){
   [76,.279,2.97,3.74,.48,-2.56,1.39,1.16,.59],
   [53,.34,2.1,5.08,.53,.05,1.6,.65,.63],
   [64,.6,4.98,8.78,.44,2.54,2,.84,1.14],
-  [1,1.27,2.42,4.65,.206,3.09,0,0,0],
+  [1,1.46,2.32,4.65,.206,3.01,0,0,0],
   [97,.29,4.37,7.61,.58,-1.26,2,.58,.69],
   [46,.39,2.73,6.1,.33,.72,1.2,.72,.59]
  ].map(([count,length,height,depth,rate,phi,sx,sy,sz],s)=>{
@@ -273,12 +305,17 @@ export default function mount(api){
  canvas.style.cursor='crosshair'
  const travel=range('Dive',0,1,0,.01,a=>zoom=a)
  range('Current',.3,1.8,1,.1,a=>pace=a)
+ const dustGeo=new T.BufferGeometry(),flecks=[]
+ for(let i=0;i<1850;i++)flecks.push(17*(r()-.5),r(0,6),-r(1,13))
+ dustGeo.setAttribute('position',new T.Float32BufferAttribute(flecks,3))
+ const motes=new T.Points(dustGeo,new T.PointsMaterial({color:0xf1ffd7,size:.012,transparent:true,opacity:.34,depthWrite:false}))
+ scene.add(motes)
  const caption=el('span','Tap the water to feed fish')
  function preset(i){time=i?1.78:0;lure=-10;travel.value=zoom=0}
  function update(dt){
-   time+=dt*pace;u.time.value=time
+   time+=dt*pace;u.time.value=time;motes.position.set(.25*sin(time*.61),.17*sin(time*.36),.17*cos(time*.43))
    camera.position.set(zoom*.3,3.3-.59*zoom,zoom*-.85)
-   camera.rotation.x=-.078+.055*zoom
+   camera.rotation.x=-.098+.055*zoom
    caption.textContent=time-lure<7?'Feeding frenzy':'Tap the water to feed fish'
    for(let g of fleets){
      g.offsets.forEach((f,i)=>{
