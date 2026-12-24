@@ -137,7 +137,7 @@ AMIAQ</p>
 <p><strong>The transferable rule.</strong> Find the relationship that has to stay true when the user changes direction. Encode it once, then make every dependent view read the same state.</p>
 <h2 data-number="04" id="studies">Inferring what happens between the frames</h2>
 <p>A pair of frames rarely determines a unique program. The same two boat positions could come from a camera path, a physics engine or a player at the wheel. The reconstruction needs a concrete claim the reader can test. In Venice that claim is that missing a gate costs time and clearing it advances the race.</p>
-<p>The following notes follow video order. Each title opens the source for the corresponding build. The <a href="https://github.com/az9713/astra-reverse-engineering/blob/main/guide-source/entries.txt">full prompt text</a> preserves the observations separately from the two prompts.</p>
+<p>The notes follow the video order. Each study includes a link to its source code. The <a href="https://github.com/az9713/astra-reverse-engineering/blob/main/guide-source/entries.txt">full prompt text</a> preserves the observations separately from the two prompts.</p>
 <h3>01–05 · Motion gives away the structure</h3>
 
 <section class="study" id="study-01">
@@ -430,7 +430,7 @@ python verify_controls.py waltz
 <p>The first command rebuilds the page. The second captures both stills and a geometry inspection in <code>qa/</code>. The third measures motion. If you change the shared player, use <code>npm run build</code> and run the full suite. The tests accept a public base URL as described in the README. An internet connection is needed for that second pass.</p>
 <p><strong>Evidence limits.</strong> These were Chromium checks on Windows, with responsive viewports. Physical phone controls, Safari, Firefox, every permutation of settings and sustained frame rates across GPUs remain unverified. Playback and decoding tests establish that sound is present. A listener has to judge its mix. The two selected moments per scene support visual comparison and leave much of the original movement unconstrained.</p>
 <h2 data-number="08" id="history">Where the project stands</h2>
-<p>The repository gives four dated checkpoints. Times are Pacific time on 24 December 2026, shown to the minute.</p>
+<p>These four checkpoints trace the interactive builds through the Fly fix. Times are Pacific time on 24 December 2026, shown to the minute.</p>
 <table>
 <thead>
 <tr>

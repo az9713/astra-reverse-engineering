@@ -63,7 +63,7 @@ A second numbering scheme appeared when the five prototypes shipped. The koi is 
 
 A pair of frames rarely determines a unique program. The same two boat positions could come from a camera path, a physics engine or a player at the wheel. The reconstruction needs a concrete claim the reader can test. In Venice that claim is that missing a gate costs time and clearing it advances the race.
 
-The following notes follow video order. Each title opens the source for the corresponding build. The [full prompt text](guide-source/entries.txt) preserves the observations separately from the two prompts.
+The notes follow the video order. Each study includes a link to its source code. The [full prompt text](guide-source/entries.txt) preserves the observations separately from the two prompts.
 
 ### 01–05 · Motion gives away the structure
 
@@ -217,7 +217,7 @@ The first command rebuilds the page. The second captures both stills and a geome
 
 ## 8. Where the project stands
 
-The repository gives four dated checkpoints. Times are Pacific time on 24 December 2026, shown to the minute.
+These four checkpoints trace the interactive builds through the Fly fix. Times are Pacific time on 24 December 2026, shown to the minute.
 
 | Time | Change |
 | --- | --- |
