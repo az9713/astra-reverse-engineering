@@ -1,0 +1,17 @@
+{
+  "name": "astra-five-studies",
+  "version": "1.0.0",
+  "description": "Five interactive 3D studies based on Arena's Claude Opus 5.6 showcase",
+  "private": true,
+  "scripts": {
+    "build": "python release.py",
+    "test": "python verify_studies.py"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "esbuild": "^0.25.10",
+    "three": "^0.180.0"
+  }
+}

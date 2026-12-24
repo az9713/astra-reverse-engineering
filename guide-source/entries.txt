@@ -1,0 +1,104 @@
+Savanna at golden hour|Worlds|Takeoff|Waterhole
+Flamingos lift off across the foreground. Behind them, a giraffe straightens up beside the elephants. Ripples break up the animals’ reflections and the vertical streak of sunlight.
+Create a living 3D view of an African waterhole at golden hour. Frame a low sun with flat-topped acacias, elephants and a calf, drinking giraffes and a flock of pink flamingos taking flight.
+Hold the camera near the bank. Stagger the flamingos’ running starts, wingbeats and liftoffs. Animate a giraffe spreading its forelegs to drink, then lifting its head. Reflect each moving silhouette in the water and disturb the reflection at contact points. Let distant herds fade into amber haze. Keep a small Waterhole time display in the upper right.
+
+Istanbul’s Golden Horn|Worlds|Harbor traffic|Ferry wakes
+A traffic-filled bridge leads diagonally into a hillside of domes and minarets. Two ferries move away from the viewer while a third crosses farther back.
+Build an animated miniature of Istanbul’s Golden Horn from a high, wide viewpoint. Set a busy bridge against a layered mosque skyline, with ferries, small boats, gulls and warm afternoon light.
+Run the bridge diagonally from the lower left. Add tiny buses, cars, pedestrians, Turkish flags and a glowing lower deck. Give ferries independent routes and speeds. Leave widening white wakes along their actual paths so the foam lingers when a boat turns. Preserve a clear band of teal water in the foreground.
+
+Venice speedboat run|Games|Approach|Gate cleared
+The chase camera follows Serenissima toward a gold ring under a bridge. A flash marks the crossing, the counter advances from 0 to 1 of 12 and a +3 time bonus appears.
+Make a playable third-person speedboat time trial through the canals of Venice. Pilot a wooden launch through 12 glowing gates before time runs out, weaving past gondolas, striped poles and low bridges.
+Use left and right to steer, up for full speed, down to brake and R to reset. Put the countdown at top center. Award three seconds once per ordered gate crossing and burst the ring into sparks. Keep the boat readable against turquoise reflections with a foamy wake. Dress the route with shuttered façades, hanging laundry and flower boxes.
+
+Coral reef simulation|Worlds|Two models|Shoals disperse
+Opus fills the near field with a yellow shoal and layers striped fish over a narrow sandy channel. Sonnet leaves a larger sandy clearing around a green fish.
+Simulate a thriving underwater coral reef in real time. Look along a sandy channel between vivid coral outcrops, with several species of schooling fish, a rippling surface overhead and sunbeams penetrating the water.
+Bring a dense yellow school past the left edge. Send smaller striped fish across the middle and a silver school through the distance. Give each group a different turn radius, tail rhythm and depth. Use shifting bands of refracted light over sand and rock. Render a single continuous reef without a comparison divider.
+
+An X-ray of a koi|Explorers|Mid-scan|Skeleton
+A glass ring travels from tail to head. The scanned region becomes translucent, revealing a luminous spine, ribs, fin rays and finally the skull. The exterior stays opaque ahead of the ring.
+Show a suspended orange, white and black koi in profile against a dark studio. Pass a circular X-ray scanner along it to reveal a glowing internal skeleton, starting at the tail.
+Model overlapping scales, fine barbels and ribbed fins. Register the bones and exterior to the same pose. Use the ring plane as a moving boundary with a narrow blue glow. Allow dragging in either direction and a smooth automatic pass. Check that every exposed fin ray meets its fin at the boundary. Treat the anatomy as illustrative.
+
+Inside a smartphone|Explorers|Cutaway|Intact phone
+A left-to-right cut turns a phone into a phone-shaped cloud. The list names glass, aluminium, silicon, copper, lithium and plastics. The bottom slider runs from Reunite to Reveal.
+Build an interactive material portrait of a smartphone. Let me scrub from a finished, upright phone with a sunset lock screen to a suspended swarm of its constituent materials, retaining the silhouette.
+Move a sharp cut plane with the slider. Give glass angular shards, copper curled strands and the other materials distinct grains or faceted clusters. Use stable particle positions so reversing the slider reassembles the same object. Cast a changing shadow on pale grey. Add a control to turn the cut and a right-hand object picker. Present this as a visual metaphor for composition.
+
+Mechanical keyboard builder|Tools|Exploded view|Assembled
+Bottom Row separates a 75% board into labeled layers. The stack turns to expose its side and reassembles. The selected layout shows 82 keys and the suggested build totals $495.80.
+Build a 3D mechanical keyboard configurator with an orbitable exploded view. Start with a compact 75% board, cream keycaps, navy modifiers, orange accents, a knob and a coiled orange cable.
+Drive the layout, switch positions, plate openings, stabilizers and PCB from one key map. Separate the stack vertically and keep labels anchored while rotating. Offer 60%, Tsangan, 65%, ISO, 75% and Alice options in a right sidebar. Update compatible parts and price in a bottom strip. Add undo, a typing test and a build sheet. Verify every layer lines up on reassembly.
+
+Portrait lighting studio|Tools|Catchlight|Studio rig
+A drag handle sits on the eye reflection. The face passes through different shadow patterns. The view pulls back to reveal a seated subject, camera and softbox, with the portrait still visible in an inset.
+Make a virtual portrait studio where dragging the catchlight in a model’s eye moves the softbox. Let me move between an eye close-up, a rendered portrait and a wide view of the lighting rig.
+Keep the eye reflection, plan view, portrait shadows and physical softbox linked to one light. Let corner handles resize it. Expose width, height, distance, azimuth, elevation, power and color temperature. Offer Loop, Rembrandt, Butterfly, Clamshell and Rim + card presets. Show a live portrait inset in studio view and export the portrait with its lighting diagram.
+
+One loose thread|Explorers|Knitted village|Unraveling
+Tiny figures walk around a knitted pond beneath a striped windmill. As yarn trails off the base, fence stitches disappear and the nearby purple-roofed cottage collapses.
+Create a tactile 3D village made from chunky knitted yarn. Give me a loose end to pull so the fabric unravels stitch by stitch, first across a fence and then into a cottage.
+Build interlocking loops on the ground, paths, roofs and windmill. Animate the sails and little villagers. Give the strand slack, then tension. Each extra pull should release a corresponding length of yarn and remove stitches along a connected path. Let unsupported parts sag. Include Village, Street and Close up views plus Start afresh.
+
+New York rooftop run|Games|First jump|Checkpoint
+A runner in a red varsity jacket scatters pigeons, clears a street and lands on a neon target. The next jump reaches Laundry Day, the first of eight checkpoints.
+Make a colorful 3D parkour race across New York rooftops. Follow a runner from behind as she clears street gaps, hits glowing landing targets and races through eight checkpoints in one minute.
+Use left and right for steering, up to push, down to brake, Space to jump and R to restart. Telegraph the takeoff zone with painted arrows and the landing with a lime bullseye. Make the first checkpoint a rooftop laundry line. Animate the run-up, airborne pose, landing compression and recovery. Keep the destination visible during the jump.
+
+Wedding seating plan|Tools|First draft|Comparison
+Nora & Elias starts with 45 guests, 58 seats, seven tables and 18 rules. The comparison raises the score from 23 to 91. Fixing two mandatory conflicts accounts for 40 of the 68 points gained.
+Build a wedding seating planner that explains its recommendations. Let me drag guests, lock seats, define who should sit together or apart and compare a first draft with better arrangements.
+Seed 45 guests across a head table, five round tables and one long table with 58 total seats. Draw conflict lines and distinguish mandatory rules from preferences. Search swaps and moves while preserving locks and capacity. Rank up to four alternatives. Compare plans side by side, highlighting moved guests and itemizing every gain and loss. Test that the score breakdown adds up and nobody appears twice.
+
+A waltz in Vienna|Worlds|Ballroom|Turning pairs
+Rows of dancers pivot in pairs beneath chandeliers. An elevated, centered camera looks down a clear aisle toward a grand staircase. The bottom strip shows Film, Fly, Orbit and Music.
+Stage a grand Viennese waltz in a gilded two-story ballroom. Fill the parquet floor with hundreds of dancing figures in pastel gowns and formal uniforms, framed by chandeliers, balconies and a red-carpeted staircase.
+Bind each couple to a shared turning center and maintain hand contact during a three-beat step. Vary the phase between rows, keep feet planted during weight transfer and let skirts trail the turn. Preserve the central aisle and reserve the balconies for onlookers. Add a slow cinematic camera, free flight and orbit views. Check the nearest couples for sliding feet and intersecting skirts.
+
+Kyoto cherry blossoms|Data|Final calendar|In progress
+A navy calendar accumulates one flower per sampled spring. The adjacent plot shows the same years. The graphic reports 81 observations across 1900–2026 and marks a ten-day difference between the two displayed averages, April 14 and April 4.
+Tell the story of Kyoto’s changing peak bloom dates with an animated calendar of pressed cherry blossoms. Pair it with a year-by-date plot so readers can see both the trend and the variation.
+Load a documented peak-bloom dataset and disclose the sampling rule and missing years. Give each record a labeled blossom on its calendar day and a linked mark on the plot. Fade older observations toward sepia. Animate in year order with replay and skip. Compare the earliest and latest 22 sampled springs on a common month-day scale. Compute the annotations from the data and expose the underlying rows.
+
+Global offsite planner|Tools|Route globe|Athens itinerary
+The planner recommends Athens for 36 people traveling from New York, London and Singapore. The globe gives way to a local route from the airport toward the hotel. Six candidate cities stay visible along the bottom.
+Design a decision tool for a 36-person company offsite on 13–16 April 2027. Compare nonstop travel, time in transit and estimated cost from New York, London and Singapore against a $90,000 budget. Include a day-by-day map.
+Compare Athens, Vienna, Istanbul, Lisbon, Dubai and London. Animate color-coded arrivals on a globe with a local clock. Include an 8% reserve and any early-arrival nights in the budget. Show assumptions, ranges and source dates. Keep estimates distinct from quotes. Let me pin cities and zoom into the selected itinerary, synchronizing route progress with the highlighted agenda item.
+
+From feathers to flight|Explorers|Anchiornis|Peregrine
+The timeline moves from a feathered Anchiornis on a branch through several other forms, then follows a peregrine over coastal cliffs. Its footnote explicitly describes nearby branches of the evolutionary tree.
+Build an interactive natural-history sequence exploring the transition from feathered dinosaurs to flying birds. Start on a forest perch and finish by following a peregrine falcon out over the sea.
+Include Anchiornis and Archaeopteryx as comparative examples. Keep the perch and scale consistent enough to compare tails, forelimbs, feet and feather placement. Give each animal a name, approximate age where appropriate and one evidence-based observation. Mark uncertain reconstructions and avoid implying direct ancestry. Add a scrubber and 1×, 5×, 10× and 20× speeds. Animate the final leg push, wing extension and glide.
+
+Alpine flight simulator|Simulation|Two cockpits|Full cockpit
+Opus shows a gray panel with analog dials, a small map and a peak straight ahead. Sonnet shows a darker panel and a banked horizon. The edit then expands the cockpit matching the left side.
+Build a first-person light-aircraft simulator in the Alps. Put me in a detailed two-seat cockpit with working analog gauges, dual yokes and a navigation screen. Start in flight between snowy peaks above a turquoise lake.
+Use a Cessna 172-style cockpit with windshield pillars, an overhead compass and slanting shadows. Connect pitch, roll, yaw and throttle to the same flight state that drives the attitude indicator, altitude, airspeed, heading and map. Let the terrain move relative to the cabin as the plane banks. Supply a collapsible control guide and reset. Treat this as an interactive visual simulation.
+
+Perito Moreno Glacier|Simulation|Icefall|Before fracture
+A small passenger boat gives scale to the ice wall. A central section breaks loose, tips into the turquoise water and throws up a white cloud that obscures the impact site.
+Simulate a dramatic calving event at the Perito Moreno Glacier in a wide, steady shot. Include a small sightseeing boat, a deeply fissured blue-white ice front and a mountain valley receding behind it.
+Hold a quiet opening beat. Open a fracture, release chips, then let a large irregular slab tip and accelerate downward. Expose a darker blue scar behind it. Trigger spray at water contact, followed by outward-moving waves and floating fragments. Disturb the reflected cliff and make the boat bob only after the wave reaches it. Keep the camera fixed for scale.
+
+A volcanic island forms|Simulation|Lightning|Eruption
+Lava glows along the shore beneath a thick ash column. Several narrower plumes rise from the water. Lightning briefly lights the sky and sea while boats and helicopters cross the foreground.
+Show a volcanic island forming at sea at dusk. Frame jagged black peaks, glowing lava streams, ash, steam and electrical flashes from just above the waves. Use small vessels and helicopters for scale.
+Drive incandescent ejecta along ballistic arcs. Let the central ash column billow and drift, with paler steam at lava-water contacts. Give molten seams a cooling crust. Reflect the orange shoreline in broken streaks across moving waves. A branching flash should briefly illuminate the plume, vessels and water together. Stagger the eruptions to avoid synchronized bursts.
+
+Inside The Starry Night|Explorers|Painting|Inside the vortex
+A framed image opens outward along the edges of its painted marks. The camera passes the cypress and village into a spiral where individual blue and cream strokes have distinct thickness and depth.
+Turn Van Gogh’s The Starry Night into a navigable 3D painting. Begin with the familiar composition on black, then carry the viewer through the village and into the curling sky until the brushstrokes surround them.
+Use a public-domain reference to map the cypress, roofs, hills, stars and sky into separate depth ranges. Construct short, tapered strips aligned with the local stroke direction. Give them thickness and slight color variation. Preserve the front view, then reveal parallax as the camera advances. Curve the flight path into the central vortex. Add pause, speed and return-to-canvas controls.
+
+Near-Earth asteroids|Data|Two charts|Later sweep
+Opus uses a pale circular chart, green calendar rim, labeled distance rings and colored trails. Sonnet uses a dark radar sweep. Both screens place Earth at the center and mark the Moon’s distance.
+Visualize asteroid flybys within one lunar distance of Earth on an animated radial calendar. Let the viewer see when each close approach occurs, how close it comes and how fast the object passes.
+Use a dated, cited close-approach table. Put January through June around a green rim on ivory. Map encounter date to angle and miss distance to radius, labeling rings in lunar distances and kilometers. Highlight the closest pass, label its speed and allow time scrubbing. Distinguish any illustrative trails from measured trajectories. Explain that angular position encodes calendar time, so it conveys no sky direction.
+
+Rearguard at Saturn|Games|Incoming threats|Engine hit
+Three torpedoes threaten Ardent during an evacuation near Saturn. After a hit, the starboard engine display drops to 66% and boarding stalls with 360 still to board Wren.
+Create a first-person space escort game against the backdrop of Saturn and its rings. Fly as Tern, intercept incoming torpedoes and protect Ardent’s engines while an evacuation proceeds.
+Give the cockpit a speed and shield panel, central radar, engine diagram and time-to-impact markers. Steer with mouse or arrows, use W/S for throttle, A/D to roll, Shift to boost, C or right-click to drift and T to cycle targets. Add an intercept action. Make an engine hit visibly pause boarding, then allow recovery. Test both a clean defense and a missed interception.
