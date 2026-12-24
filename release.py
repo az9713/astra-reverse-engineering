@@ -2,6 +2,7 @@ from pathlib import Path
 from zipfile import ZipFile, ZIP_DEFLATED
 import json, subprocess, sys
 from html import escape
+from journey import build_journey
 
 root = Path("docs")
 catalog = json.loads(Path("catalog.json").read_text(encoding="utf8"))
@@ -61,6 +62,7 @@ compare = '''<!doctype html><html lang="en"><head><meta charset="utf-8"><title>A
 location.replace((Object.hasOwn(routes,k)?routes[k]:routes.koi)+'?compare=1')</script></body></html>'''
 (root / 'Studies' / 'Compare.html').write_text(compare.replace('@@ROUTES@@',json.dumps(pages)),encoding='utf8')
 subprocess.run([sys.executable, "build.py"], cwd="guide-source", check=True)
+build_journey(root, catalog)
 with ZipFile("Astra-Studies.zip", "w", ZIP_DEFLATED) as archive:
     for file in sorted(root.rglob("*")):
         if file.suffix in {".html", ".jpg"}:

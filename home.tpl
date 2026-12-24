@@ -34,7 +34,7 @@ footer{border-top:1px solid var(--line);padding:18px 0 32px}
 </style>
 </head>
 <body>
-<header><span class="byline">GPT-6.3 ASTRA</span><nav aria-label="Resources"><a href="Studies/Compare.html">Compare</a><a href="revisions.html">Before &amp; after</a><a href="opus-5-6-showcases.html">Prompt guide</a><a href="https://github.com/az9713/astra-five-studies">GitHub ↗</a></nav></header>
+<header><span class="byline">GPT-6.3 ASTRA</span><nav aria-label="Resources"><a href="Studies/Compare.html">Compare</a><a href="revisions.html">Before &amp; after</a><a href="opus-5-6-showcases.html">Prompt guide</a><a href="DEVELOPMENT-JOURNEY.html">Development journey</a><a href="https://github.com/az9713/astra-reverse-engineering">GitHub ↗</a></nav></header>
 <main>
 <section class="hero">
 <div><h1>Astra <i>Studies</i></h1>

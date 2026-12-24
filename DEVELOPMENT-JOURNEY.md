@@ -1,6 +1,6 @@
 # Development Journey — Astra Studies, from one video link to 21 interactive pages
 
-**24 December 2026** · [Play the gallery](https://az9713.github.io/astra-five-studies/) · [Read the illustrated prompt guide](https://az9713.github.io/astra-five-studies/opus-5-6-showcases.html) · [Review the revisions](https://az9713.github.io/astra-five-studies/revisions.html)
+**24 December 2026** · [Play the gallery](https://az9713.github.io/astra-reverse-engineering/) · [Read the illustrated prompt guide](https://az9713.github.io/astra-reverse-engineering/opus-5-6-showcases.html) · [Review the revisions](https://az9713.github.io/astra-reverse-engineering/revisions.html)
 
 **Starting point.** The only source the owner supplied to GPT 6.3 Astra at High effort was a YouTube URL. The original brief reads as follows.
 
@@ -41,7 +41,7 @@ A second numbering scheme appeared when the five prototypes shipped. The koi is 
 <tr><td><img src="guide-source/frames/050.webp" alt="Arena reference of the koi partway through the scanner"></td><td><img src="guide-source/frames/051.webp" alt="Arena reference with the internal skeleton exposed"></td></tr>
 </table>
 
-[Try the scanner](https://az9713.github.io/astra-five-studies/Studies/01-Koi.html?compare=1) · [Read both inferred prompts](https://az9713.github.io/astra-five-studies/opus-5-6-showcases.html#s05) · [Inspect the implementation](src/koi.js)
+[Try the scanner](https://az9713.github.io/astra-reverse-engineering/Studies/01-Koi.html?compare=1) · [Read both inferred prompts](https://az9713.github.io/astra-reverse-engineering/opus-5-6-showcases.html#s05) · [Inspect the implementation](src/koi.js)
 
 **Observation.** A ring moves along the fish. The skin ahead of it remains opaque. The region on the other side reveals the spine, ribs and then the skull. The strongest clue is that the transition stays with the ring.
 
@@ -143,7 +143,7 @@ The reference stills appear alongside the scene. To see what is being rendered, 
 
 ### 6.1. A working file was a poor way to deliver the experience
 
-The owner's first report was “The links above are raw files. Can you show the web pages”. A local server then produced “Cannot connect to server”. The record does not establish why that connection failed. It does establish that a link dependent on a particular machine was unreliable for this reader. The owner requested a public repository and GitHub Pages. The repository name still reflects the five original tests because preserving shared URLs was valuable.
+The owner's first report was “The links above are raw files. Can you show the web pages”. A local server then produced “Cannot connect to server”. The record does not establish why that connection failed. It does establish that a link dependent on a particular machine was unreliable for this reader. The owner requested a public repository and GitHub Pages. The first repository name reflected the five prototypes. When the retrospective became a web page, the owner chose to emphasize the reverse engineering process. The current repository is [astra-reverse-engineering](https://github.com/az9713/astra-reverse-engineering). The rename also changed the base URL for GitHub Pages.
 
 ### 6.2. The first renders hid problems of scale
 
@@ -154,7 +154,7 @@ The first knitting comparison prompted camera and smoke adjustments. The archite
 <tr><td><img src="docs/review/saturn-before0.jpg" alt="Earlier carrier and cockpit at Saturn"></td><td><img src="docs/review/saturn-after0.jpg" alt="Revised carrier, engine glow and cockpit"></td></tr>
 </table>
 
-[See the original video frame beside both renders](https://az9713.github.io/astra-five-studies/revisions.html#saturn). The revision pass covered 16 scenes. The five left visually unchanged were the phone, keyboard, seating, Kyoto and asteroids. Their interaction code was still eligible for later fixes.
+[See the original video frame beside both renders](https://az9713.github.io/astra-reverse-engineering/revisions.html#saturn). The revision pass covered 16 scenes. The five left visually unchanged were the phone, keyboard, seating, Kyoto and asteroids. Their interaction code was still eligible for later fixes.
 
 ### 6.3. A graphics reset and a shader failure needed different fixes
 
@@ -170,7 +170,7 @@ The original live test held W while paused. The camera displacement was zero on 
 
 The input listener already tracked held keys. The camera code multiplied each direction by elapsed time. In the paused state the player redrew with `dt = 0`. The multiplication erased every movement. Testing for a keydown event alone would have given a misleading pass.
 
-The [fix](https://github.com/az9713/astra-five-studies/commit/4834930) passes the player's existing resume function to each scene. Both Vienna button strips share a click handler. Selecting Fly calls that function. Loading a reference still deliberately opens a paused Film view. A later manual pause still works. Keeping the call in the user action preserved those distinctions.
+The [fix](https://github.com/az9713/astra-reverse-engineering/commit/4834930) passes the player's existing resume function to each scene. Both Vienna button strips share a click handler. Selecting Fly calls that function. Loading a reference still deliberately opens a paused Film view. A later manual pause still works. Keeping the call in the user action preserved those distinctions.
 
 The same review exposed related cases. Starting keyboard Spin or Typing test now resumes time. Pressing and holding a game control starts movement on pointer-down so the first hold counts. A volcano click starts the strike while time advances. Scrolling can redraw a paused view.
 
@@ -188,7 +188,7 @@ The software-only test run was slow under parallel graphics load. A renderer pro
 
 ## 7. What the checks actually establish
 
-The original comparison test checked that the reference image and rendered scene appeared. It did not attempt to move the camera from the paused state. The new regression starts on [the same comparison page](https://az9713.github.io/astra-five-studies/Studies/12-Waltz.html?compare=1) as the owner's screenshot. It selects Fly, holds each key until the correct coordinate changes, drags the view and scrolls. It repeats the test through the in-scene control in fullscreen, changes modes, returns to solo view and confirms that a manual pause stops motion.
+The original comparison test checked that the reference image and rendered scene appeared. It did not attempt to move the camera from the paused state. The new regression starts on [the same comparison page](https://az9713.github.io/astra-reverse-engineering/Studies/12-Waltz.html?compare=1) as the owner's screenshot. It selects Fly, holds each key until the correct coordinate changes, drags the view and scrolls. It repeats the test through the in-scene control in fullscreen, changes modes, returns to solo view and confirms that a manual pause stops motion.
 
 | Check | Evidence from this release |
 | --- | --- |
@@ -197,7 +197,7 @@ The original comparison test checked that the reference image and rendered scene
 | [Planning and data tools](verify_planners.py) | The other four flows exercised the seating rules, alternatives, undo and locks, the Kyoto table, JPL record selection, city pinning and cost comparison. |
 | [Visual review page](verify_revisions.py) | Sixteen studies, 32 moments and 64 earlier and revised captures loaded. The viewer switched versions with the keyboard. The layout passed checks at 390, 768, 1,152 and 1,420 pixels. |
 | [Archive audit](audit.py) | All 42 embedded reference images matched the original saved files. All 34 effects decoded as stereo and contained a signal. All 110 archive entries matched the site files. |
-| [Deployment](https://github.com/az9713/astra-five-studies/actions/runs/51684836396) | GitHub built revision `4834930`. Separate HTTP requests verified all 25 HTML and 85 JPEG responses against the release, including media types and normalized HTML line endings. |
+| [Deployment](https://github.com/az9713/astra-reverse-engineering/actions/runs/51684836396) | GitHub built revision `4834930`. Separate HTTP requests verified all 25 HTML and 85 JPEG responses against the release, including media types and normalized HTML line endings. |
 
 An additional browser pass exercised the gallery filters, extra planner controls and the portrait panel. All 63 copy buttons passed the expected text to an isolated clipboard substitute. This checked the text without writing to the machine's clipboard. An operating system can still deny clipboard access.
 
@@ -221,13 +221,13 @@ The repository gives four dated checkpoints. Times are Pacific time on 24 Decemb
 
 | Time | Change |
 | --- | --- |
-| 10:36 | [823a744](https://github.com/az9713/astra-five-studies/commit/823a744) published the first five studies and the guide to all 21. |
-| 11:41 | [a470525](https://github.com/az9713/astra-five-studies/commit/a470525) added the other 16 interactive pages. |
-| 14:04 | [74e8d86](https://github.com/az9713/astra-five-studies/commit/74e8d86) refined 16 scenes and added the visual comparisons. |
-| 15:16 | [4834930](https://github.com/az9713/astra-five-studies/commit/4834930) fixed Fly and related controls and added the broader browser tests. |
+| 10:36 | [823a744](https://github.com/az9713/astra-reverse-engineering/commit/823a744) published the first five studies and the guide to all 21. |
+| 11:41 | [a470525](https://github.com/az9713/astra-reverse-engineering/commit/a470525) added the other 16 interactive pages. |
+| 14:04 | [74e8d86](https://github.com/az9713/astra-reverse-engineering/commit/74e8d86) refined 16 scenes and added the visual comparisons. |
+| 15:16 | [4834930](https://github.com/az9713/astra-reverse-engineering/commit/4834930) fixed Fly and related controls and added the broader browser tests. |
 
 The clock between commits includes review, conversation and testing. There is no reliable record of total active generation time, tokens, sound credits, spending or quota headroom. No cost comparison between the two models follows from these timestamps.
 
-The [README](README.md) is the entry point for playing, rebuilding and checking the work. This document records why the code took its present shape. The [guide](https://az9713.github.io/astra-five-studies/opus-5-6-showcases.html) remains the place to compare evidence with inferred prompts. The [revision viewer](https://az9713.github.io/astra-five-studies/revisions.html) preserves the earlier render beside the new one.
+The [README](README.md) is the entry point for playing, rebuilding and checking the work. This document records why the code took its present shape. The [guide](https://az9713.github.io/astra-reverse-engineering/opus-5-6-showcases.html) remains the place to compare evidence with inferred prompts. The [revision viewer](https://az9713.github.io/astra-reverse-engineering/revisions.html) preserves the earlier render beside the new one.
 
 The most useful remaining experiment would be a blind comparison of short motion clips with fixed camera paths. Close dancers, foliage and mountain relief still show the limits of the reconstruction. Matching two stills cannot measure foot sliding, the timing of a wave or the feel of steering. The Fly bug demonstrated why an interaction test belongs beside every visual comparison.
