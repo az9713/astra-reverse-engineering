@@ -422,7 +422,7 @@ export default function mount({canvas,ui,play}) {
  listen(window,'keyup',e=>keys.delete(mapped[e.code]||e.code))
  listen(window,'blur',()=>{keys.clear();hold=null})
  for(let [button,key] of [[left,'ArrowLeft'],[right,'ArrowRight'],[down,'ArrowDown'],[up,'ArrowUp']]){
-  button.style.touchAction='none'
+  button.dataset.hold='';button.style.touchAction='none'
   listen(button,'pointerdown',e=>{e.preventDefault();button.setPointerCapture(e.pointerId);run();keys.add(key)})
   listen(button,'lostpointercapture',()=>keys.delete(key))
  }

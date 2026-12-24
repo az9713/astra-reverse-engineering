@@ -262,7 +262,7 @@ export default function mount(api){
  range('Wind',-.9,1.2,.82,.02,x=>wind=x)
  range('Heat',.55,1.5,1,.05,x=>pressure=x)
  canvas.style.cursor='crosshair'
- on(canvas,'pointerdown',e=>{let x=pointer(e)[0]-.5;strike(x)})
+ on(canvas,'pointerdown',e=>{let x=pointer(e)[0]-.5;api.resume();strike(x)})
  function preset(i){time=i?2.6:1.29;light=i?0:1.25;location=0;burst=i?1.92:-8}
  function update(dt){
    let t=time+=dt

@@ -1,6 +1,9 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import json,sys
+import json,os
+from urllib.parse import urljoin
+base=os.environ.get("STUDIES_URL")
+Path('qa').mkdir(exist_ok=True)
 catalog=json.loads(Path('catalog.json').read_text(encoding='utf8'))
 with sync_playwright() as p:
  b=p.chromium.launch()
@@ -11,7 +14,8 @@ with sync_playwright() as p:
  def shot(id):page.locator('#live').screenshot(path='qa/'+id+'-played.jpg',quality=95)
  def button(name):page.get_by_role('button',name=name,exact=True).click();page.wait_for_timeout(120)
  def new(id):
-  page.goto(Path('docs/Studies/'+catalog[id]['file']+'.html').resolve().as_uri())
+  path='Studies/'+catalog[id]['file']+'.html'
+  page.goto(urljoin(base.rstrip('/')+'/',path) if base else Path('docs',path).resolve().as_uri())
   page.wait_for_function('!!window.study')
   print('Testing',id)
  def click(x,y):

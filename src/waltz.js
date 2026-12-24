@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {studio,V,group,mesh,cloth,paint,rand,instances,PI,TAU,drag,clamp,mix,plate} from './models-common'
 
-export default function mount({canvas,ui,play}){
+export default function mount({canvas,ui,play,resume}){
  const app=studio(canvas,46,'#f3ce96'),{renderer,camera,scene,cover,sun,listen}=app
  const R=rand(371),pick=arr=>arr[Math.floor(R()*arr.length)],sin=Math.sin,cos=Math.cos
  scene.fog=new T.FogExp2(0xe9c790,.0109)
@@ -394,7 +394,7 @@ export default function mount({canvas,ui,play}){
   for(let area of [ui,cover])[...area.querySelectorAll('button')].forEach((b,n)=>{
    if(area===cover)b.style.cssText='border:0;border-radius:0;font:1cqw Georgia;padding:.65cqw 1.15cqw;'+(i===n?'color:#381f0e;background:#edc979':'color:#ffefd6;background:transparent')
    else b.classList.toggle('active',n===i)
-   b.onclick=()=>{switchTo(n);play('waltzfx',.7)}
+   b.onclick=()=>{switchTo(n);if(n===1)resume();play('waltzfx',.7)}
   })
  }
  ui.querySelector('input').oninput=e=>tempo=e.target.value/100

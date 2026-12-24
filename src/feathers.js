@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {studio,group,mesh,cloth,paint,rand,instances,PI,TAU,V,clamp,mix,pipe,drag} from './models-common'
 
-export default function mount({canvas,ui,play}){
+export default function mount({canvas,ui,play,resume}){
  const app=studio(canvas,28,'#6d8f35'),{renderer,scene,camera,sun,cover}=app
  const R=rand(8493),sin=Math.sin,cos=Math.cos,pick=a=>a[Math.floor(R()*a.length)],ease=t=>{let u=clamp(t);return u*u*(3-2*u)}
  scene.add(new T.HemisphereLight(0xfffcf7,0xa89c82,1.24));sun(4,9,4,2.21,0xfff6dc);sun(-3,5,-5,1.5,0xffefc9)
@@ -355,7 +355,7 @@ export default function mount({canvas,ui,play}){
  ui.innerHTML='<button>Anchiornis</button><button>Archaeopteryx</button><button>Peregrine</button><button>Take flight</button><label>View <input type=range min="-55" max="55" value="0"></label>'
  const $=s=>cover.querySelector(s),scrub=$('input'),angle=ui.querySelector('input'),tabs=[...ui.querySelectorAll('button')],speeds=[]
  function cue(t){time=t;offset=0;angle.value=0;play('feathersfx',.8)}
- tabs.forEach((b,i)=>b.onclick=()=>{cue([.018,.39,.65,.72][i]);if(i===3&&document.querySelector('#pause').textContent==='Resume')document.querySelector('#pause').click()})
+ tabs.forEach((b,i)=>b.onclick=()=>{cue([.018,.39,.65,.72][i]);if(i===3)resume()})
  angle.oninput=()=>offset=+angle.value*PI/180
  drag(canvas,(x,y)=>{offset=clamp(offset-x*4,-.96,.96);angle.value=offset*180/PI})
  scrub.oninput=()=>time=scrub.value/10000

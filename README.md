@@ -2,7 +2,9 @@
 
 [Explore the interactive gallery](https://az9713.github.io/astra-five-studies/) · [Compare scenes with the video](https://az9713.github.io/astra-five-studies/Studies/Compare.html) · [Open the prompt guide](https://az9713.github.io/astra-five-studies/opus-5-6-showcases.html)
 
-Arena’s [Claude Opus 5.6 is in the Arena](https://www.youtube.com/watch?v=9dtmORfyRyg) inspired this GPT-6.3 Astra project. What can you reconstruct from a few seconds of film? The first experiment followed five scenes. The collection now covers **all 21 showcases** with 21 independent interactive studies, 42 time-stamped reference frames and two inferred prompts per scene.
+**GPT 6.3 Astra, with High effort, started with only the [YouTube URL for Arena’s Claude Opus 5.6 showcase](https://www.youtube.com/watch?v=9dtmORfyRyg) as source material.** The brief asked for a screenshot and reconstructed prompts for each demo. No original prompts, source code, scene files or design specifications came with the link.
+
+The first five interactive builds tested different problems, starting with the X-ray koi. The collection grew to **21 playable studies, 42 time-stamped reference frames and 42 inferred prompts**. The builds use independently written code, new sound effects and the [assets and data credited below](#credits).
 
 [![A moving scan plane reveals the koi's spine and ribs](docs/previews/koi.jpg)](https://az9713.github.io/astra-five-studies/Studies/01-Koi.html)
 
@@ -38,6 +40,7 @@ Select a title to play. In **Compare**, choose a reference moment, enlarge the s
 
 Use a desktop browser with WebGL 2. Select **Sound off** to enable sound. The collection includes 34 original stereo effects and ambience clips made with [OpenAI Sound](https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex). Some respond only to actions. The Viennese ballroom uses dancing feet and swishing fabric. There is no music from the video.
 
+- **Vienna** opens paused in [comparison view](https://az9713.github.io/astra-five-studies/Studies/12-Waltz.html?compare=1). Select **Fly** below the scene or inside the ballroom to resume automatically. Hold W/S to move forward/back, A/D to strafe and Q/E to descend/ascend. Drag to look around and scroll to move along the viewing direction. Choosing a new reference returns to a paused film shot.
 - **Venice** uses WASD or the arrow keys. **Rooftop** uses Space to start and jump, left and right to steer and up and down to change speed.
 - **Alpine** uses arrows for pitch and bank, A/D for yaw, W/S for throttle and H for help. **Saturn** uses T to track, Space to fire, W/S for throttle, A/D to roll and Shift to boost. R resets these games.
 - **Seating** lets you swap or lock guests, edit constraints, choose suggested plans and undo changes. The objective uses explicit penalties and a seeded local search. The sample scores depend on the rules and need not reproduce Arena’s total.
@@ -100,9 +103,12 @@ python -m pip install playwright
 python -m playwright install chromium
 python audit.py
 npm test
+python verify_controls.py
 python verify_planners.py
 python verify_revisions.py
 ~~~
+
+The browser tests use the local build by default. To repeat them against the deployment in PowerShell, set `$env:STUDIES_URL = "https://az9713.github.io/astra-five-studies/"` before running `npm test`, `python verify_controls.py` and `python verify_planners.py`. Run `python verify_revisions.py $env:STUDIES_URL` to check the before-and-after page.
 
 `catalog.json` maps permanent study paths to guide entries. The landing page uses `home.tpl`. Individual modules live in `src/` and share `shell.tpl`. Build a single study with `node build.mjs koi` and capture its two comparison states with `python check.py koi`. The guide uses `guide-source/entries.txt`, `timing.py` and `layout.tpl`. GitHub Pages serves `docs/` from the main branch. Commit the rebuilt pages alongside source changes. Earlier links to the five original studies still work.
 

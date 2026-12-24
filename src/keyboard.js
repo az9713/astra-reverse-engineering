@@ -32,7 +32,7 @@ function mapping(i){
  row(4,ts?'Ctrl:1.5 Super Alt:1.5 Space:7 Alt:1.5 Super Ctrl:1.5':alice?'Ctrl:1.25 Super:1.25 Alt:1.25 Space:3.75 Space:2.5 Alt:1.25 Fn:1.25 Menu:1.25 Ctrl:1.25':'Ctrl:1.25 Super:1.25 Alt:1.25 Space:6.25 '+(ext?'Alt Fn Ctrl _:.35 ← ↓ →':'Alt:1.25 Fn:1.25 Menu:1.25 Ctrl:1.25'))
  return {map,W,D}
 }
-export default function mount({canvas,ui,play}){
+export default function mount({canvas,ui,play,resume}){
  const app=studio(canvas,0,'linear-gradient(165deg,#80a5bb,#b3d9e9)','color:#101f23')
  const {scene,camera,renderer,cover,sun,listen}=app
  scene.add(new T.HemisphereLight(0xfffbf4,0x9ca8c4,1.6))
@@ -98,8 +98,8 @@ export default function mount({canvas,ui,play}){
   az=v>=2?0:-.44;el=[.397,.776,1.568,.164][v];target=v?0:1;zoom=1;spin=false
   if(document.querySelector('#pause').textContent==='Resume')open=target
  }
- function test(a){typing=a;$('.typing').hidden=!a;dlg.hidden=true;if(a){setView(1);out.value='';out.focus()}else out.blur()}
- fold.onclick=()=>{setView(target>.5?1:0);fx()};rotate.onclick=()=>spin=!spin;type.onclick=()=>test(!typing);$('.typing button').onclick=()=>test(false)
+ function test(a){typing=a;$('.typing').hidden=!a;dlg.hidden=true;if(a){setView(1);resume();out.value='';out.focus()}else out.blur()}
+ fold.onclick=()=>{setView(target>.5?1:0);fx()};rotate.onclick=()=>{spin=!spin;if(spin)resume()};type.onclick=()=>test(!typing);$('.typing button').onclick=()=>test(false)
  slider.oninput=()=>{open=target=slider.value/100;el=mix(.78,.397,open)}
  all('.views button').forEach((b,i)=>b.onclick=()=>{if(i===4)test(!typing);else{test(false);setView([1,0,2,3][i])}fx()})
  function build(){

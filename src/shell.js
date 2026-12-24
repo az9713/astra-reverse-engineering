@@ -2,7 +2,7 @@ import * as THREE from 'three'
 const $=s=>document.querySelector(s),live=$('#live'),ui=$('#controls'),stage=$('#stage'),frame=$('#frame')
 let id,app,canvas,paused=false,compare=false,enabled=false,loop,t=0,last=0,handle,playing=new Set(),vol=.6
 let redraw=true,lowMemory=false
-for(const event of ['input','change','click','pointerdown','pointermove','keydown','pointerup']){
+for(const event of ['input','change','click','pointerdown','pointermove','wheel','keydown','pointerup']){
  document.addEventListener(event,e=>{if(event!=='pointermove'||e.buttons)redraw=true},true)
 }
 const ids=Object.keys(factories)
@@ -72,7 +72,7 @@ function launch(key){
  frame.replaceChildren(...[0,1].map(i=>new Option(props[i+4],i)))
  loop=catalog[id].loop&&DATA.sound[id]?audio(id,id==='venice'?.64:.8):null
  if(loop)loop.loop=true
- app=factories[id]({canvas,ui,play,assets:DATA.assets})
+ app=factories[id]({canvas,ui,play,resume:resumeOnAction,assets:DATA.assets})
  canvas.addEventListener('webglcontextlost',e=>{
    if(e.target!==canvas)return
    e.preventDefault();paused=true;sync()
@@ -116,9 +116,13 @@ function resumeOnAction(){if(paused){paused=false;sync()}}
 document.addEventListener('keydown',e=>{
  if(!['venice','rooftop','saturn','alpine'].includes(id))return
  if(e.target.matches('select,input')||refZoom.open){e.stopPropagation();return}
+ if(id==='saturn'&&['KeyC','ShiftLeft','ShiftRight'].includes(e.code))resumeOnAction()
  if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyS','KeyA','KeyD','Space','KeyR','KeyT'].includes(e.code))resumeOnAction()
 },true)
 live.addEventListener('pointerdown',()=>{if(['venice','rooftop','saturn','alpine'].includes(id))resumeOnAction()},true)
+ui.addEventListener('pointerdown',e=>{
+ if(e.target.closest('button[data-hold]'))resumeOnAction()
+})
 ui.addEventListener('click',e=>{
  if(e.target.matches('[data-auto].active,[data-play],[data-toggle].active,[data-run]')||['venice','alpine','saturn','rooftop'].includes(id)&&e.target.matches('button'))resumeOnAction()
 })

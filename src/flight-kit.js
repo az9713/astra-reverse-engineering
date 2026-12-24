@@ -25,7 +25,7 @@ export function kit({canvas,ui},fov=53,dist=600){
   on(window,'keydown',handle);on(window,'keyup',e=>{keys[e.code]=0});on(window,'blur',()=>Object.keys(keys).forEach(k=>keys[k]=0))
  }
  function button(s,f){let b=document.createElement('button');b.textContent=s;b.onclick=()=>{f(b);b.blur()};ui.append(b);return b}
- function hold(s,k,press=()=>{}){let b=button(s,()=>{});b.style.touchAction='none';on(b,'pointerdown',e=>{b.setPointerCapture(e.pointerId);keys[k]=1;press(k)});on(b,'lostpointercapture',()=>keys[k]=0);return b}
+ function hold(s,k,press=()=>{}){let b=button(s,()=>{});b.dataset.hold='';b.style.touchAction='none';on(b,'pointerdown',e=>{b.setPointerCapture(e.pointerId);keys[k]=1;press(k)});on(b,'lostpointercapture',()=>keys[k]=0);return b}
  function place(p,o,x=0,y=0,z=0){p.add(o);o.position.set(x,y,z);return o}
  const group=(p=scene,...args)=>place(p,new T.Group(),...args)
  function material(c){if(c.isMaterial)return c;if(!mats.has(c))mats.set(c,new T.MeshStandardMaterial({color:c}));return mats.get(c)}

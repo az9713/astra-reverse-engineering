@@ -2,6 +2,7 @@
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import json, sys
+Path('qa').mkdir(exist_ok=True)
 folder=Path('docs').resolve()
 location=sys.argv[1] if len(sys.argv)>1 else (folder/'index.html').as_uri()
 catalog=json.loads(Path('catalog.json').read_text(encoding='utf8'))

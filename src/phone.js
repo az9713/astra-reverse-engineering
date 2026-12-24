@@ -18,8 +18,8 @@ export default function mount({canvas,ui,play}){
  const labels=['Smartphone','Ceramic cup','Pencil']
  const lists=[['Glass','Aluminium','Silicon','Copper','Lithium','Plastics'],['Clay','Glaze','Pigment'],['Cedar','Graphite','Lacquer','Aluminium','Rubber']]
  const palettes=[[0xdeb0de,0xe0e7ef,0x15243e,0xd16a2e,0x9f9393,0x165243],[0xd29a78,0xfffcdf,0x154774],[0xc49363,0x353344,0xeea926,0xd0d4df,0xe37c79]]
- cover.innerHTML=`<style>.atoms button,.atoms button:hover{border:0;background:none;color:inherit;padding:.27em 0;font-size:inherit;display:block;font-weight:500}.atoms button:hover{text-decoration:underline}.atoms .chosen{font-weight:800}.atoms{font:600 1.05cqw/1.45 Arial;position:absolute;inset:4% 3% 2.5%}.atoms button,.atoms input{pointer-events:auto}.atoms input{accent-color:#182723;width:27cqw;max-width:none;margin:0 1.1cqw;height:1.6cqw}.atoms nav{position:absolute;right:0;top:0;display:grid;justify-items:end;gap:0}.atoms .cutbar{display:flex;align-items:center;position:absolute;bottom:0;left:50%;transform:translateX(-50%)}.atoms .cutbar button{font-weight:700}</style>
- <div class=atoms><div style="font-size:3.3cqw;letter-spacing:-.14cqw;font-weight:700" class=title></div><div class=list style="margin-top:1cqw"></div><nav aria-label="Choose object"></nav><div class=cutbar><button>Reunite</button><input type=range aria-label="Material cut" min=0 max=1000><button>Reveal</button></div><button style="position:absolute;bottom:0;right:0;font-weight:700" class=turn>Turn the cut ↻</button><div style="position:absolute;bottom:0;left:0;font-size:.93cqw;font-weight:400">Material study · illustrative</div></div>`
+ cover.innerHTML=`<style>.atoms button,.atoms button:hover{border:0;background:none;color:inherit;padding:.27em 0;font-size:inherit;display:block;font-weight:500}.atoms button:hover{text-decoration:underline}.atoms .chosen{font-weight:800}.atoms{font:600 1.05cqw/1.45 Arial;position:absolute;inset:4% 3% 2.5%}.atoms button,.atoms input{pointer-events:auto}.atoms input{accent-color:#182723;width:27cqw;max-width:none;margin:0 1.1cqw;height:1.6cqw}.atoms .objects{position:absolute;right:0;top:0;display:grid;justify-items:end;gap:0}.atoms .cutbar{display:flex;align-items:center;position:absolute;bottom:0;left:50%;transform:translateX(-50%)}.atoms .cutbar button{font-weight:700}</style>
+ <div class=atoms><div style="font-size:3.3cqw;letter-spacing:-.14cqw;font-weight:700" class=title></div><div class=list style="margin-top:1cqw"></div><div class=objects role=group aria-label="Choose object"></div><div class=cutbar><button>Reunite</button><input type=range aria-label="Material cut" min=0 max=1000><button>Reveal</button></div><button style="position:absolute;bottom:0;right:0;font-weight:700" class=turn>Turn the cut ↻</button><div style="position:absolute;bottom:0;left:0;font-size:.93cqw;font-weight:400">Material study · illustrative</div></div>`
  const $=s=>cover.querySelector(s),range=$('input')
  ui.innerHTML='<button data-auto>Automatic cut</button><label>Cut angle <input type=range min="-180" max="180" value="5"></label><label>Rotate object <input type=range min="-180" max="180" value="18"></label><button>Face forward</button>'
  const [go,face]=ui.querySelectorAll('button'),[angle,yaw]=ui.querySelectorAll('input')
@@ -32,7 +32,7 @@ export default function mount({canvas,ui,play}){
  range.oninput=()=>scrub(range.value/1000);range.onchange=fx
  const ends=cover.querySelectorAll('.cutbar button');ends.forEach((b,i)=>b.onclick=()=>{scrub(i);fx()})
  drag(canvas,(dx,dy)=>scrub(cut+(dx*Math.cos(turn)*1.78-dy*Math.sin(turn))*1.85),fx)
- labels.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{choose(i);fx()};$('nav').append(b)})
+ labels.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{choose(i);fx()};$('.objects').append(b)})
  const blade=group(scene)
  const edge=new T.LineLoop(new T.BufferGeometry().setFromPoints(round(.32,7.32,.135).getPoints(16)),new T.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.68}))
  blade.add(edge)
@@ -41,7 +41,7 @@ export default function mount({canvas,ui,play}){
   choice=i;object=group(scene);whole=group(object);cloud=group(object);laminate=group(object);rims.length=0
   $('.title').textContent=labels[i]
   $('.list').innerHTML=lists[i].map((s,n)=>'<div style="line-height:1.85"><i style="background:#'+palettes[i][n].toString(16).padStart(6,'0')+';border-radius:50%;display:inline-block;width:.59em;height:.59em;margin-right:.58em"></i>'+s+'</div>').join('')
-  ;[...$('nav').children].forEach((b,n)=>b.classList.toggle('chosen',i===n))
+  ;[...$('.objects').children].forEach((b,n)=>b.classList.toggle('chosen',i===n))
   const silver=cloth(0xbec5ca,{metalness:.94,roughness:.23}),black=cloth(0x101019,{metalness:.55,roughness:.22}),lens=cloth(0x132538,{metalness:.8,roughness:.14})
   function lathe(arr,mat,n=64){return mesh(whole,new T.LatheGeometry(arr.map(([r,y])=>new T.Vector2(r,y)),n),mat)}
   if(i===0){
