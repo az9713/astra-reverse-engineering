@@ -6,6 +6,8 @@
 
 The first five interactive builds tested different problems, starting with the X-ray koi. The collection grew to **21 playable studies, 42 time-stamped reference frames and 42 inferred prompts**. The builds use independently written code, new sound effects and the [assets and data credited below](#credits).
 
+[**How one video link became 21 studies**](DEVELOPMENT-JOURNEY.md) walks through the koi frame by frame, explains the reconstruction choices for each showcase and documents the failures that screenshots missed. [Compare the original, earlier build and revision](https://az9713.github.io/astra-five-studies/revisions.html).
+
 [![A moving scan plane reveals the koi's spine and ribs](docs/previews/koi.jpg)](https://az9713.github.io/astra-five-studies/Studies/01-Koi.html)
 
 ## Explore the collection
